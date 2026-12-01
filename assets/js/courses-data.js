@@ -14,11 +14,11 @@
   const siteConfig = {
     ...window.MTAcademySite,
     promotion: {
-      id: "november-2026-30-off",
+      id: "december-2026-30-off",
       enabled: true,
       discountPercent: 30,
-      startsAt: "2026-11-01T00:00:00+02:00",
-      endsAt: "2026-12-01T00:00:00+02:00",
+      startsAt: "2026-12-01T00:00:00+02:00",
+      endsAt: "2027-01-01T00:00:00+02:00",
       timeZone: "Africa/Cairo",
       target: "#courses",
       autoOpenDelay: 1500
@@ -182,11 +182,11 @@
           label: "تواصل عبر واتساب"
         },
         promotion: {
-          offerLabel: "عرض نوفمبر لفترة محدودة",
-          floatingLabel: "خصم {discount}% • عرض نوفمبر",
-          floatingOpenLabel: "فتح تفاصيل عرض نوفمبر بخصم {discount}%",
+          offerLabel: "عرض ديسمبر لفترة محدودة",
+          floatingLabel: "خصم {discount}% • عرض ديسمبر",
+          floatingOpenLabel: "فتح تفاصيل عرض ديسمبر بخصم {discount}%",
           headline: "خصم {discount}% على كورسات MT Academy المتاحة على Udemy",
-          supportingText: "اختَر الكورس المناسب وابدأ تطوير مهاراتك قبل انتهاء عرض نوفمبر.",
+          supportingText: "اختَر الكورس المناسب وابدأ تطوير مهاراتك قبل انتهاء عرض ديسمبر.",
           popupSupportingText: "ابدأ رحلتك التعليمية الآن واستفد من خصم {discount}% على كورسات Udemy المتاحة قبل انتهاء العرض.",
           countdownIntro: "متبقي على انتهاء العرض",
           daysLabel: "يوم",
@@ -195,11 +195,11 @@
           secondsLabel: "ثانية",
           ctaLabel: "احصل على خصم {discount}%",
           courseBadge: "خصم {discount}%",
-          closeLabel: "إغلاق عرض نوفمبر",
+          closeLabel: "إغلاق عرض ديسمبر",
           validityText: "العرض ساري حتى نهاية يوم {endDate}.",
           linkClarification: "اختر الكورس المناسب واستخدم خيار التسجيل المتاح للحصول على تفاصيل العرض.",
-          activationMessage: "عرض نوفمبر متاح الآن.",
-          expirationMessage: "انتهى عرض نوفمبر."
+          activationMessage: "عرض ديسمبر متاح الآن.",
+          expirationMessage: "انتهى عرض ديسمبر."
         },
         hero: {
           eyebrow: "تعلّم البرمجة باللغة العربية",
@@ -349,11 +349,11 @@
           label: "Contact on WhatsApp"
         },
         promotion: {
-          offerLabel: "NOVEMBER LIMITED-TIME OFFER",
-          floatingLabel: "{discount}% OFF • November offer",
-          floatingOpenLabel: "Open the {discount}% off November offer",
+          offerLabel: "DECEMBER LIMITED-TIME OFFER",
+          floatingLabel: "{discount}% OFF • December offer",
+          floatingOpenLabel: "Open the {discount}% off December offer",
           headline: "Get {discount}% off available MT Academy courses on Udemy",
-          supportingText: "Choose the right course and start building your skills before the November offer ends.",
+          supportingText: "Choose the right course and start building your skills before the December offer ends.",
           popupSupportingText: "Start learning today and save {discount}% on available Udemy courses before the offer ends.",
           countdownIntro: "Offer ends in",
           daysLabel: "Days",
@@ -362,11 +362,11 @@
           secondsLabel: "Seconds",
           ctaLabel: "Get {discount}% off",
           courseBadge: "{discount}% OFF",
-          closeLabel: "Close November offer",
+          closeLabel: "Close December offer",
           validityText: "Offer valid through {endDate}.",
           linkClarification: "Choose a course and use its enrollment option to access the offer details.",
-          activationMessage: "The November offer is now available.",
-          expirationMessage: "The November offer has ended."
+          activationMessage: "The December offer is now available.",
+          expirationMessage: "The December offer has ended."
         },
         hero: {
           eyebrow: "Learn programming in Arabic",
@@ -526,7 +526,7 @@
       },
       price: null,
       featured: false,
-      enrollmentUrl: "https://www.udemy.com/course/master-solid-principles-arabic/?couponCode=MT-SOLID-NOV-2026",
+      enrollmentUrl: "https://www.udemy.com/course/master-solid-principles-arabic/?couponCode=MT-SOLID-DEC-2026",
       status: "available",
       translations: {
         ar: {
@@ -585,7 +585,7 @@
       },
       price: null,
       featured: false,
-      enrollmentUrl: "https://www.udemy.com/course/master-oracle-database-sql-arabic/?couponCode=MT-ORACLE-NOV-2026",
+      enrollmentUrl: "https://www.udemy.com/course/master-oracle-database-sql-arabic/?couponCode=MT-ORACLE-DEC-2026",
       status: "available",
       translations: {
         ar: {
@@ -642,7 +642,7 @@
       },
       price: null,
       featured: false,
-      enrollmentUrl: "https://www.udemy.com/course/learn-html-full-tutorial-arabic/?couponCode=MT-HTML-NOV-2026",
+      enrollmentUrl: "https://www.udemy.com/course/learn-html-full-tutorial-arabic/?couponCode=MT-HTML-DEC-2026",
       status: "available",
       translations: {
         ar: {
@@ -699,7 +699,7 @@
       },
       price: null,
       featured: false,
-      enrollmentUrl: "https://www.udemy.com/course/kotlin-course-arabic/?couponCode=MT-KOTLIN-NOV-2026",
+      enrollmentUrl: "https://www.udemy.com/course/kotlin-course-arabic/?couponCode=MT-KOTLIN-DEC-2026",
       status: "available",
       translations: {
         ar: {
@@ -760,7 +760,7 @@
       },
       price: null,
       featured: false,
-      enrollmentUrl: "https://www.udemy.com/course/android-kotlin-development-from-zero-to-hero-2022-arabic/?couponCode=MT-ANDROID-NOV-2026",
+      enrollmentUrl: "https://www.udemy.com/course/android-kotlin-development-from-zero-to-hero-2022-arabic/?couponCode=MT-ANDROID-DEC-2026",
       status: "available",
       translations: {
         ar: {
@@ -817,7 +817,7 @@
       },
       price: null,
       featured: false,
-      enrollmentUrl: "https://www.udemy.com/course/ktor-restapi-arabic-2024/?couponCode=MT-KTOR-NOV-2026",
+      enrollmentUrl: "https://www.udemy.com/course/ktor-restapi-arabic-2024/?couponCode=MT-KTOR-DEC-2026",
       status: "available",
       translations: {
         ar: {
