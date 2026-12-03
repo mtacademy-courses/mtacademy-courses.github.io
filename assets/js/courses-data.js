@@ -30,7 +30,11 @@
     instructorProfile: {
       ...window.MTAcademySite.instructorProfile,
       totalLearners: `${number(statistics.udemyLearnersOver)}+`,
-      totalReviews: `${number(statistics.udemyReviewsOver)}+`
+      totalReviews: number(statistics.udemyReviewCount),
+      totalLinkedInFollowers: `${number(statistics.linkedinFollowersOver)}+`,
+      totalFacebookFollowers: `${number(statistics.facebookFollowersOver)}+`,
+      totalMentorshipTrainees: `${number(statistics.mentorshipTraineesOver)}+`,
+      totalParticipantReviews: `${number(statistics.participantReviewsAtLeast)}+`
     },
     reviewsGallery: {
       images: Array.from({ length: 31 }, (_, index) => ({
@@ -219,8 +223,13 @@
           eyebrow: "المدرّس",
           name: "محمد تامر",
           headline: "مهندس برمجيات | سابقًا في السويدي إليكتريك | المؤسس والرئيس التنفيذي | مدرّس على Udemy | موجّه مهني | دبلومة دراسات عليا في علوم الحاسب | ITIL® v4 | كاتب مقالات تقنية",
-          learnersLabel: "متعلّم على Udemy",
-          reviewsLabel: "تقييم على Udemy",
+          statsLabel: "إحصائيات المدرّس",
+          learnersLabel: "متعلّم حول العالم على Udemy",
+          reviewsLabel: "تقييمًا على Udemy",
+          linkedInFollowersLabel: "متابع على LinkedIn",
+          facebookFollowersLabel: "متابع على Facebook",
+          mentorshipTraineesLabel: "متدرّب في المنتورشيب",
+          participantReviewsLabel: "تقييمات المتدربين",
           summary: [
             `أنا محمد تامر، مهندس برمجيات ومدرّس تقني وصانع محتوى وموجّه وكاتب تقني، أمتلك أكثر من ${statistics.professionalYearsOver} سنوات من الخبرة في تطوير البرمجيات.`,
             "أنا المؤسس والرئيس التنفيذي لشركة MT Software Solutions، حيث أعمل على برمجيات المؤسسات والحلول الرقمية، كما أسست MT Academy لمساعدة المطورين على بناء مهارات عملية واتخاذ قرارات مهنية أفضل."
@@ -229,7 +238,7 @@
           biography: [
             "بدأت رحلتي في هندسة البرمجيات بالتعلّم الذاتي المكثف من دون موجّه رسمي. هذه التجربة شكّلت أسلوبي في الهندسة اليوم: فهم الأساسيات بعمق، وحل المشكلات بطريقة منهجية، وبناء حلول عملية وقابلة للتوسع والصيانة.",
             "عملت لمدة عامين في تطوير تطبيقات Android Native باستخدام Java وKotlin، ثم قضيت ثلاث سنوات مهندس برمجيات في السويدي إليكتريك، وشاركت في تكامل الأنظمة المعقدة، وتطوير الأنظمة الخلفية، وحلول RFID، وقواعد بيانات المؤسسات، وتطبيقات Oracle APEX.",
-            `درّست لأكثر من ${number(statistics.udemyLearnersOver)} متعلّم على Udemy، ومعانا أكثر من ${number(statistics.udemyReviewsOver)} تقييمًا على الكورسات. وفي المنتورشيب، اشتغلت مع أكثر من ${statistics.mentorshipTraineesOver} متدرّبًا من أكثر من ${statistics.mentorshipCountriesOver} دولة، وساعدتهم يطوّروا مهاراتهم ويرتّبوا خطواتهم المهنية.`,
+            `درّست لأكثر من ${number(statistics.udemyLearnersOver)} متعلّم حول العالم على Udemy، وحصلت كورساتي هناك على ${number(statistics.udemyReviewCount)} تقييمًا. وفي المنتورشيب، اشتغلت مع أكثر من ${statistics.mentorshipTraineesOver} متدرّبًا من أكثر من ${statistics.mentorshipCountriesOver} دولة، وساعدتهم يطوّروا مهاراتهم ويرتّبوا خطواتهم المهنية.`,
             "أدرس حاليًا دبلومة دراسات عليا في علوم الحاسب بجامعة القاهرة، مع التركيز على هندسة الحاسب ومعمارية البرمجيات وتصميم الأنظمة.",
             "أساهم كذلك في مشاريع مفتوحة المصدر، وأكتب مقالات تقنية عن المبادئ الهندسية والمعمارية وتطوير البرمجيات في الواقع العملي. وقد تم تقدير نشاطي على GitHub ضمن تصنيفات المطورين الإقليمية، ومنها المركز 64 بين المطورين المؤثرين في أفريقيا والمركز 88 في مصر وفقًا للمساهمات العامة.",
             "يدفعني التعلّم المستمر والهندسة العملية ومشاركة المعرفة التي تساعد الناس على بناء مسارات مهنية أقوى وبرمجيات أفضل."
@@ -386,8 +395,13 @@
           eyebrow: "Instructor",
           name: "Mohamed Tamer",
           headline: "Software Engineer | Ex- Elsewedy Electric | Founder & CEO | Udemy Instructor | Mentor | Computer Science Postgraduate Diploma | ITIL® v4 | Technical Articles Writer",
-          learnersLabel: "Learners on Udemy",
+          statsLabel: "Instructor statistics",
+          learnersLabel: "Udemy learners worldwide",
           reviewsLabel: "Reviews on Udemy",
+          linkedInFollowersLabel: "LinkedIn followers",
+          facebookFollowersLabel: "Facebook followers",
+          mentorshipTraineesLabel: "Mentorship trainees",
+          participantReviewsLabel: "Participant reviews",
           summary: [
             `I’m Mohamed Tamer, a Software Engineer, technical educator, content creator, mentor, and technical writer with more than ${statistics.professionalYearsOver} years of experience in software development.`,
             "I’m the Founder & CEO of MT Software Solutions, where I work on enterprise software and digital solutions, and the Founder & Mentor at MT Academy, where I help developers build practical skills and make better career decisions."
@@ -396,7 +410,7 @@
           biography: [
             "My journey into software engineering began with intensive self-study and no formal mentor. That experience shaped how I approach engineering today: learning the fundamentals deeply, solving problems systematically, and building solutions that are practical, scalable, and maintainable.",
             "I spent two years in Android Native development using Java and Kotlin, followed by three years as a Software Engineer at Elsewedy Electric. There, I worked on complex system integrations, backend development, RFID solutions, enterprise databases, and low-code applications using Oracle APEX.",
-            `I have taught more than ${number(statistics.udemyLearnersOver)} learners on Udemy, with more than ${number(statistics.udemyReviewsOver)} reviews of the courses. Through mentorship, I have worked with more than ${statistics.mentorshipTraineesOver} trainees across more than ${statistics.mentorshipCountriesOver} countries, helping them develop their skills and organize their career steps.`,
+            `I have taught more than ${number(statistics.udemyLearnersOver)} learners worldwide on Udemy, where my courses have received ${number(statistics.udemyReviewCount)} reviews. Through mentorship, I have worked with more than ${statistics.mentorshipTraineesOver} trainees across more than ${statistics.mentorshipCountriesOver} countries, helping them develop their skills and organize their career steps.`,
             "I’m currently pursuing a postgraduate diploma in Computer Science at Cairo University, focusing on Computer Engineering, Software Architecture, and System Design.",
             "I also contribute to open-source projects and write technical articles about engineering principles, architecture, and real-world software development. My GitHub work has been recognized in regional developer rankings, including #64 among influential developers in Africa and #88 in Egypt by public contributions.",
             "I’m driven by continuous learning, practical engineering, and sharing knowledge that helps people build stronger careers and better software."

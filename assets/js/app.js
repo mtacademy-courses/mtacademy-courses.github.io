@@ -654,7 +654,7 @@
 
   const initInstructorStats = () => {
     const stats = document.querySelector(".instructor-stats");
-    const values = stats ? [...stats.querySelectorAll(".instructor-stat strong")] : [];
+    const values = stats ? [...stats.querySelectorAll(".instructor-stat > strong")] : [];
     if (!stats || !values.length) return;
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     let hasAnimated = false;

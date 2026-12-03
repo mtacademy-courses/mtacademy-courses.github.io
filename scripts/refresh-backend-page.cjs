@@ -24,7 +24,23 @@ const box = (onHomepage = false) => {
   return `<div class="backend-box-stage" style="${styles}"><img src="${spec.src}" width="${spec.width}" height="${spec.height}" alt="${escape(copy.visualAlt)}" ${binding} decoding="async" ${onHomepage ? 'loading="lazy"' : 'fetchpriority="high"'}></div>`;
 };
 const heading = (key, id) => `<div class="diploma-section-heading">${copy[key].eyebrow ? text('p', `${key}.eyebrow`, copy[key].eyebrow, 'eyebrow') : ''}<h2 id="${id}" data-config-text="${key}.title">${localized(copy[key].title)}</h2>${copy[key].description ? text('p', `${key}.description`, copy[key].description) : ''}</div>`;
-const metrics = (key, items) => items.map((item, index) => `<div class="diploma-metric">${text('dt', `${key}.${index}.label`, item.label)}${key === 'mentor.stats' ? `<dd dir="ltr" data-config-text="${key}.${index}.value">${escape(item.value)}</dd>` : text('dd', `${key}.${index}.value`, item.value)}</div>`).join('');
+const metrics = (key, items) => items.map((item, index) => {
+  const binding = `${key}.${index}`;
+  const label = text('dt', `${binding}.label`, item.label);
+  if (key !== 'mentor.stats') {
+    return `<div class="diploma-metric">${label}${text('dd', `${binding}.value`, item.value)}</div>`;
+  }
+  if (!item.href) {
+    return `<div class="diploma-metric">${label}<dd dir="ltr" data-config-text="${binding}.value">${escape(item.value)}</dd></div>`;
+  }
+
+  const labelId = `mentor-stat-${index}-label`;
+  const valueId = `mentor-stat-${index}-value`;
+  return `<div class="diploma-metric">` +
+    `<dt id="${labelId}" data-config-text="${binding}.label">${localized(item.label)}</dt>` +
+    `<dd dir="ltr"><a id="${valueId}" aria-labelledby="${valueId} ${labelId}" href="${escape(item.href)}" ` +
+    `data-config-href="${binding}.href" data-config-text="${binding}.value" target="_blank" rel="noopener noreferrer">${escape(item.value)}</a></dd></div>`;
+}).join('');
 const inquiryLink = (message) => `${site.contact.whatsapp}?text=${encodeURIComponent(message)}`;
 const register = (css = 'button', message = copy.inquiryMessage, key = 'hero.contactLabel', extra = '') => `<a class="${css}" href="${escape(inquiryLink(message))}" data-diploma-inquiry ${extra} target="_blank" rel="noopener noreferrer" data-config-text="${key}">${escape(window.MTAcademyCore.getByPath(copy,key))}</a>`;
 const pdfActions = (compact = false) => `<div class="diploma-pdf-actions${compact ? ' diploma-pdf-actions--compact' : ''}"><a href="${diploma.document.url}" target="_blank" rel="noopener noreferrer" data-pdf-view><span data-config-text="document.view">${copy.document.view}</span><span aria-hidden="true"> ↗</span> <span class="visually-hidden" data-config-text="document.newTab">${copy.document.newTab}</span></a><a href="${diploma.document.url}" download="${diploma.document.filename}" data-pdf-download data-config-text="document.download">${copy.document.download}</a></div>`;

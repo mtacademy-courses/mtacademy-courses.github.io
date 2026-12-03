@@ -848,7 +848,11 @@
     mentor.experience = ar ? `خبرة أكتر من ${experience.professionalYearsOver} سنين في المجال.` : `More than ${experience.professionalYearsOver} years of professional experience.`;
     mentor.stats = [
       {value: `${number(experience.udemyLearnersOver)}+`, label: ar ? 'متعلّم على Udemy' : 'Learners on Udemy'},
-      {value: `${number(experience.udemyReviewsOver)}+`, label: ar ? 'تقييمًا لكورسات Udemy' : 'Reviews of Udemy courses'},
+      {
+        value: number(experience.udemyReviewCount),
+        label: ar ? 'تقييمًا لكورسات Udemy' : 'Reviews of Udemy courses',
+        href: site.instructorProfile.udemyRatingsUrl
+      },
       {value: `${number(experience.mentorshipTraineesOver)}+`, label: ar ? 'متدرّب في المنتورشيب' : 'Mentorship trainees'},
       {value: `${number(experience.mentorshipCountriesOver)}+`, label: ar ? 'دولة في المنتورشيب' : 'Countries across mentorship experiences'}
     ];

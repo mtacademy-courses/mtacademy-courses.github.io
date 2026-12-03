@@ -4,16 +4,19 @@ Updated 2026-10-19.
 
 ## Instructor evidence
 
-`MTAcademySite.instructorProfile.statistics` in `assets/js/site-data.js` owns the user-confirmed lower bounds:
+`MTAcademySite.instructorProfile.statistics` in `assets/js/site-data.js` owns the user-confirmed instructor figures:
 
 - `professionalYearsOver`: 8.
-- `udemyLearnersOver`: 21697.
-- `udemyReviewsOver`: 743.
-- `mentorshipTraineesOver`: 145.
+- `udemyLearnersOver`: 21707.
+- `udemyReviewCount`: 750.
+- `linkedinFollowersOver`: 35000.
+- `facebookFollowersOver`: 43000.
+- `mentorshipTraineesOver`: 160.
+- `participantReviewsAtLeast`: 160.
 - `mentorshipCountriesOver`: 14.
 - `qualification`: `more-than`.
 
-Homepage counters and the Backend credibility section derive their displays from this object. Numeric displays include a trailing `+` and are isolated as LTR in either locale; biographies use explicit “more than” wording. Mentorship trainees are not reviews. These are prior instructor achievements, never Kids enrollment or new diploma results. Individual Udemy course ratings/review counts remain independent.
+Homepage counters and the Backend instructor section derive their displays from this object. Lower bounds are shown with a trailing `+`, and the numbers are isolated as LTR in either locale. The reported Udemy review count is exact and links to `instructorProfile.udemyRatingsUrl`. The homepage lists participant reviews and mentorship trainees as distinct figures. These metrics describe the instructor's audience and prior experience. Individual course reviews and program enrollment figures are maintained separately.
 
 The homepage’s previous 7-year summary, stale totals and ambiguous mentorship-review paragraph were corrected. Its hero now describes all three paths, announcing open Backend registration.
 

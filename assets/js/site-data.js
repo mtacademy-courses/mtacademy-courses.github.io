@@ -48,12 +48,16 @@
   ],
   "instructorProfile": {
     "linkedinUrl": linkedInUrl,
+    "udemyRatingsUrl": "https://www.udemy.com/user/mohamed-tamer-15/#ratings",
     "statistics": {
       "qualification": "more-than",
       "professionalYearsOver": 8,
-      "udemyLearnersOver": 21697,
-      "udemyReviewsOver": 743,
-      "mentorshipTraineesOver": 145,
+      "udemyLearnersOver": 21707,
+      "udemyReviewCount": 750,
+      "linkedinFollowersOver": 35000,
+      "facebookFollowersOver": 43000,
+      "mentorshipTraineesOver": 160,
+      "participantReviewsAtLeast": 160,
       "mentorshipCountriesOver": 14
     },
     "name": "Mohamed Tamer",

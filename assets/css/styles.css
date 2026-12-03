@@ -1700,15 +1700,21 @@ body.promotion-dialog-open .promotion-flag {
 }
 
 .instructor-stat {
-  padding: var(--space-5);
+  padding: clamp(var(--space-3), 3vw, var(--space-5));
   border: 1px solid rgba(255, 255, 255, 0.16);
   border-radius: var(--radius-md);
   background: rgba(255, 255, 255, 0.06);
 }
 
 .instructor-stat strong,
-.instructor-stat span {
+.instructor-stat span,
+.instructor-stat__link {
   display: block;
+}
+
+.instructor-stat__link {
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
 }
 
 .instructor-stat strong {
@@ -2975,6 +2981,14 @@ html[lang="ar"] .promotion-dialog__label {
 }
 
 @media (max-width: 22rem) {
+  .instructor-stat {
+    padding-inline: var(--space-2);
+  }
+
+  .instructor-stat strong {
+    font-size: 1.625rem;
+  }
+
   .promotion-flag {
     width: min(12rem, calc(100% - 1.5rem));
   }

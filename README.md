@@ -179,7 +179,7 @@ The user-confirmed personal LinkedIn URL is maintained once as `MTAcademySite.in
 
 ### Shared facts, navigation, motion and payment maintenance
 
-The source of truth for instructor lower bounds is `instructorProfile.statistics` in `site-data.js`: 21,697+ Udemy learners, 743+ Udemy reviews, 145+ mentorship trainees, 14+ countries and 8+ professional years. Course-level ratings and program enrollment figures remain separate.
+The source of truth for instructor statistics is `instructorProfile.statistics` in `site-data.js`: 21,707+ Udemy learners worldwide, 750 Udemy reviews, 35,000+ LinkedIn followers, 43,000+ Facebook followers, 160+ mentorship trainees, 160+ participant reviews, 14+ countries and 8+ professional years. The homepage and Backend instructor sections link the Udemy review count to `instructorProfile.udemyRatingsUrl`. Course-level ratings and program enrollment figures remain separate.
 
 The same file owns the localized global navigation hierarchy. `scripts/shared-markup.cjs` generates static navigation; `site-core.js` handles current states, native disclosure behavior, locale-aware destinations, mobile focus/scroll lock and header measurements. All page controllers also reuse its shared reveal/header motion controllers and CSS timing tokens. Essential content is visible by default, including without JavaScript.
 
