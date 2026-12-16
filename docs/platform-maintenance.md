@@ -103,13 +103,13 @@ After editing relevant content, run all three refresh helpers, asset validation 
 
 ## Backend registration update — 2026-10-19
 
-The complete Backend landing page now publishes the supplied roadmap, projects, workload, graduation expectations and both pricing markets. Registration is open; February 2027 is a proposed start. `backend-diploma-data.js` owns program facts and translations; instructor evidence and contact identity remain shared. Native PDF links use the unchanged 15-page original in `assets/documents/`. See `backend-implementation-checklist.md` for source coverage and current verification. Earlier verification snapshots above describe the October 9 baseline.
+The complete Backend landing page now publishes the supplied roadmap, projects, workload, graduation expectations and both pricing markets. Registration is open; February 2027 is a proposed start. `backend-diploma-data.js` owns program facts and translations; instructor evidence and contact identity remain shared. Native links serve both PDFs in `assets/documents/`. See `backend-implementation-checklist.md` for source coverage and current verification. Earlier verification snapshots above describe the October 9 baseline.
 
 ## Application and full terms
 
 `backend-diploma-data.js` now owns a 17-field application template, 15 approved policy clauses, a separate acceptance message and 58 grouped FAQs in both languages. `bookingPolicy.refund` defines seven calendar days from receipt and the sending-date settlement cutoff; `bookingPolicy.latePayment` separately defines the seven-day due-date grace and written-notice condition. The complete terms are saved in HTML at `#booking-terms`; application instructions are at `#apply`.
 
-Application submission alone reserves no place. Completed information, agreement, required payment and academy confirmation are all required for booking confirmation. Generic WhatsApp drafts contain no acceptance statement. The optional clipboard controls copy static templates only on click and give localized feedback; unsupported/denied clipboard access leaves the full text available for manual copying. There is no application form, personal-data persistence or automated message submission. The original PDF is unchanged and links to current webpage instructions/terms are shown beside it.
+Application submission alone reserves no place. Completed information, agreement, required payment and academy confirmation are all required for booking confirmation. Generic WhatsApp drafts contain no acceptance statement. The optional clipboard controls copy static templates only on click and give localized feedback; unsupported/denied clipboard access leaves the full text available for manual copying. There is no application form, personal-data persistence or automated message submission. Both original PDFs remain unchanged. The resources section links to the current instructions and terms.
 
 
 ## Career-outcomes clarification — 2026-10-20
@@ -133,3 +133,25 @@ The application now has 17 fields and five closing paragraphs in both languages.
 The approved messages have exact SHA-256 checks, including numbering and line breaks, in the Backend content helper. The suitability and actual-experience FAQs reuse central application text; the information FAQ derives its count from the field array. Beginner and data-use answers are updated, with 58 FAQs total. The existing controller, WhatsApp drafts, separate acceptance message and all policy/payment/outcomes content remain unchanged.
 
 Private mentorship is only a conditional suitability discussion for applicants with actual experience and specific goals. No age restriction, mandatory professional profile/project, new application form, automated screening, acceptance or service transfer is added. Current details are in the latest dated section of the implementation checklist; earlier verification records describe the versions tested at those dates.
+
+## Backend enrollment and PDFs
+
+Edit `plan.registeredStudents` in `assets/js/backend-diploma-data.js` when the academy updates enrollment. Use an integer from zero through `plan.cohortCapacity.max`. Visitors, downloads, applications and WhatsApp clicks never change this value. Remaining seats equal the planned maximum minus the registered count. Occupancy is the rounded percentage of that maximum. The 15–20 range is a planning estimate, so the page qualifies the number of remaining places. At capacity the badges show a full cohort and application calls to action switch to inquiries.
+
+The `documents` object in the same file stores URLs, download filenames, page counts and byte counts. The two source files are:
+
+- `assets/documents/mt-academy-backend-diploma-overview-roadmap.pdf`
+- `assets/documents/mt-academy-backend-diploma-detailed-curriculum-36-weeks.pdf`
+
+To replace a document, copy the approved PDF unchanged and update its metadata. For an additional file, add a new key in `documents` and matching bilingual `resources` entries for the title, short label, description and metadata. The generator builds a hero link and a card for each entry. Check the page count with `pdfinfo`, byte count with `wc -c` and checksum with `shasum -a 256`. Update the expected page count and SHA-256 in `scripts/check-backend-content.cjs` after verifying the source. The current page dictionary check assumes uncompressed page dictionaries.
+
+Regenerate the saved Arabic page and check the result after either change.
+
+```sh
+node scripts/refresh-backend-page.cjs
+node scripts/check-backend-content.cjs
+node scripts/check-asset-paths.cjs
+git diff --check
+```
+
+Review both languages at `/backend-development-diploma/` and `/backend-development-diploma/?lang=en` before publishing. Check the hero, cohort, FAQ and `#roadmap-pdf` on narrow and wide screens. Verify that each download matches its source.

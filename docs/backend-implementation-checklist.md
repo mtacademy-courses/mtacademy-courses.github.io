@@ -1,6 +1,6 @@
 # Backend diploma: registration landing page
 
-Updated 2026-10-23. Registration is open. Local implementation only; no deployment.
+Updated 2026-12-16. Registration is open. Local implementation only; no deployment.
 
 ## Content ownership
 
@@ -9,10 +9,11 @@ Updated 2026-10-23. Registration is open. Local implementation only; no deployme
 - `scripts/refresh-backend-page.cjs` renders the complete saved Arabic page, Course/Organization/WebPage JSON-LD and Backend homepage card/status. Run homepage, Kids, then Backend refresh helpers; repeat to check idempotence.
 - `backend-diploma.js` updates the existing bindings without rebuilding disclosures, preserving open states and focus when switching language. It localizes generic and market-specific WhatsApp draft messages and adds expand/collapse controls.
 - Registration uses the verified shared WhatsApp contact. Clicking opens a draft message; the visitor contacts the academy to arrange confirmation and payment.
-- PDF actions use one configured same-origin URL. View opens a new tab; Download uses a meaningful filename. The copied source remains byte-for-byte unchanged.
+- Both the 15-page overview and 20-page detailed curriculum have native view and download links at `#roadmap-pdf`. Each uses its own configured URL and filename. Both sources remain byte-for-byte unchanged.
+- The hero, cohort and FAQ use the same manually updated enrollment count. The progress bar and availability derive from the planned maximum. See [maintenance instructions](platform-maintenance.md#backend-enrollment-and-pdfs).
 - The page opts into full technical-term isolation through shared formatting; other routes retain the existing recognized-term formatting.
 
-## PDF coverage checklist (all 15 pages)
+## Original Overview & Roadmap coverage (all 15 pages)
 
 - [x] 01: Program identity, beginner suitability, trainer/mentor and practical journey → hero, instructor.
 - [x] 02: 9 months, 36 weeks, 72 sessions, 360 scheduled = 324 learning + 36 breaks, 12–16 independent hours, baseline, support → overview, audience, experience.
@@ -32,9 +33,9 @@ Updated 2026-10-23. Registration is open. Local implementation only; no deployme
 
 ## Accuracy constraints
 
-- `status: 'open'` is user-confirmed. February 2027 remains proposed; exact day and weekly timetable are not yet confirmed.
+- Registration is open until the planned maximum is reached. February 2027 remains proposed; exact day and weekly timetable are not yet confirmed.
 - Eight stages are a learning sequence, separate from the nine monthly projects.
-- No remaining-seat counter, registration deadline, certificate, accreditation, diploma reviews, job guarantee, unlimited support or per-submission individual review is promised.
+- No registration deadline, certificate, accreditation, diploma reviews, job guarantee, unlimited support or per-submission individual review is promised.
 - Egypt: EGP 16,500 full payment; EGP 4,000 + 7 × EGP 2,000 = EGP 18,000 installments.
 - International: USD 650 full payment; USD 150 + 6 × USD 100 = USD 750 installments.
 - Deposits are included; installments start with teaching; all totals cover the complete diploma; dates follow agreed start changes; all 15 booking/payment/withdrawal clauses are published on the page for review before payment.
@@ -158,3 +159,13 @@ Local verification:
 - Backend content and asset checks (177 references), changed JavaScript/CJS syntax checks and `git diff --check` passed. Repeating the established homepage/Kids/Backend authoring helpers reproduced all four saved HTML pages without changes.
 
 No external messages, application submissions, payments, commit, push, publication or deployment were performed.
+
+## December 16, 2026 — Enrollment and curriculum resources
+
+- Added `assets/documents/mt-academy-backend-diploma-detailed-curriculum-36-weeks.pdf` (20 pages, 2,016,714 bytes). The original roadmap is unchanged.
+- Updated data and translations in `assets/js/backend-diploma-data.js`, markup in `scripts/refresh-backend-page.cjs`, styles in `assets/css/backend-diploma.css`, generated output in `backend-development-diploma/index.html` and tests in `scripts/check-backend-content.cjs`. Updated the README, platform maintenance guide and this checklist.
+- The saved count is 7, giving 35% occupancy and up to 13 remaining places. Isolated builds passed in both languages for 0, 1, 2, 7, 8, 17, 18, 19 and 20 registrations. The last place uses singular wording. The full cohort shows zero availability and inquiry links.
+- Two runs of `node scripts/refresh-backend-page.cjs` produced identical results. `node scripts/check-backend-content.cjs`, `node scripts/check-asset-paths.cjs`, `node --check` for all JS/CJS files and `git diff --check` passed. The homepage, Kids page and 404 files were unchanged.
+- Chromium and WebKit passed Arabic and English layout checks at 320, 360, 375, 390, 430, 768, 1024, 1280, 1440 and 1920 CSS pixels. Chromium screenshots cover the hero, cohort and resources at 390 and 1440 pixels. These are emulated viewports.
+- Both engines passed language switching and curriculum controls at 390 and 1440 pixels. Both resource views opened new tabs and returned HTTP 200 with application/pdf. WebKit's headless viewer did not expose a rendered PDF for visual inspection. Chromium verified native download names and SHA-256 values, including the Arabic fallback with JavaScript disabled.
+- Chromium also verified the FAQ resource link, mobile menu, clipboard templates, localized WhatsApp drafts, payment channels and structured data. WhatsApp navigation was intercepted locally. No messages were sent. Keyboard focus and scoped axe-core WCAG A/AA checks passed for the updated areas at 320 and 1440 pixels in both languages.

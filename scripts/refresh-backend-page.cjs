@@ -43,7 +43,36 @@ const metrics = (key, items) => items.map((item, index) => {
 }).join('');
 const inquiryLink = (message) => `${site.contact.whatsapp}?text=${encodeURIComponent(message)}`;
 const register = (css = 'button', message = copy.inquiryMessage, key = 'hero.contactLabel', extra = '') => `<a class="${css}" href="${escape(inquiryLink(message))}" data-diploma-inquiry ${extra} target="_blank" rel="noopener noreferrer" data-config-text="${key}">${escape(window.MTAcademyCore.getByPath(copy,key))}</a>`;
-const pdfActions = (compact = false) => `<div class="diploma-pdf-actions${compact ? ' diploma-pdf-actions--compact' : ''}"><a href="${diploma.document.url}" target="_blank" rel="noopener noreferrer" data-pdf-view><span data-config-text="document.view">${copy.document.view}</span><span aria-hidden="true"> ↗</span> <span class="visually-hidden" data-config-text="document.newTab">${copy.document.newTab}</span></a><a href="${diploma.document.url}" download="${diploma.document.filename}" data-pdf-download data-config-text="document.download">${copy.document.download}</a></div>`;
+const {documents, enrollment} = diploma;
+const resourceText = (key, css = '') => text('span', `resources.${key}`, window.MTAcademyCore.getByPath(copy.resources, key), css);
+const fileIcon = '<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round"><path d="M14 2H5a1 1 0 0 0-1 1v18a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V8zM14 2v6h6M8 12h8M8 16h6"/></svg>';
+const pdfView = (id, label = 'view') => {
+  const cardAction = label === 'view';
+  const linkText = cardAction
+    ? resourceText('view') + ' ' + resourceText(`${id}.title`, 'visually-hidden')
+    : fileIcon + resourceText(`${id}.${label}`);
+  return `<a href="${documents[id].url}" target="_blank" rel="noopener noreferrer" data-pdf-view="${id}" class="${cardAction ? 'button button--compact' : 'diploma-pdf-link'}">${linkText}<span aria-hidden="true">↗</span> ${resourceText('newTab','visually-hidden')}</a>`;
+};
+const pdfCard = ([id, file]) => {
+  const info = copy.resources[id];
+  return `<article class="diploma-resource" aria-labelledby="resource-${id}">
+    <div class="diploma-resource__header"><span class="diploma-resource__icon">${fileIcon}</span>${info.badge ? resourceText(`${id}.badge`, 'diploma-resource__badge') : ''}</div>
+    <h3 id="resource-${id}" data-config-text="resources.${id}.title">${localized(info.title)}</h3>
+    ${text('p', `resources.${id}.description`, info.description)}
+    ${text('p', `resources.${id}.meta`, info.meta, 'diploma-resource__meta')}
+    <div class="diploma-pdf-actions">${pdfView(id)}
+      <a href="${file.url}" download="${file.filename}" data-pdf-download="${id}" class="diploma-pdf-link"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>${resourceText('download')} ${resourceText(`${id}.title`, 'visually-hidden')}</a>
+    </div>
+  </article>`;
+};
+const enrollmentSummary = `<div class="diploma-seats">
+  <dl>
+    <div>${text('dt','seats.registeredLabel',copy.seats.registeredLabel)}<dd>${enrollment.registered}</dd></div>
+    <div>${text('dt','seats.remainingLabel',copy.seats.remainingLabel)}${text('dd','seats.remainingValue',copy.seats.remainingValue)}</div>
+  </dl>
+  <progress max="${enrollment.max}" value="${enrollment.registered}" aria-labelledby="seats-progress">${enrollment.percent}%</progress>
+  <div class="diploma-seats__caption"><span id="seats-progress" data-config-text="seats.progress">${localized(copy.seats.progress)}</span><bdi dir="ltr">${enrollment.percent}%</bdi></div>
+</div>`;
 const list = (key, items, css = '') => `<ul${css ? ` class="${css}"` : ''}>${items.map((item,i)=>text('li',`${key}.${i}`,item)).join('')}</ul>`;
 const practiceCards = (key, items) => items.map((item,i)=>`<article class="diploma-practice-card">${text('h3',`${key}.${i}.title`,item.title)}${text('p',`${key}.${i}.description`,item.description)}</article>`).join('');
 const policyLinks = (includeApplication = true) => `<div class="diploma-policy-links">${includeApplication ? `<a href="#apply" data-config-text="application.title">${copy.application.title}</a>` : ''}<a href="#booking-terms" data-config-text="application.termsLabel">${copy.application.termsLabel}</a></div>`;
@@ -97,6 +126,7 @@ const sections = `
     </section>
     <section class="diploma-section" id="curriculum" aria-labelledby="curriculum-title">
       ${heading('curriculum','curriculum-title')}
+      ${pdfView('detailedCurriculum','link')}
       <div class="diploma-disclosure-controls" data-curriculum-controls hidden><button type="button" data-expand-curriculum data-config-text="curriculum.expand">${copy.curriculum.expand}</button><button type="button" data-collapse-curriculum data-config-text="curriculum.collapse">${copy.curriculum.collapse}</button></div>
       <div class="diploma-roadmap">${copy.curriculum.stages.map((stage,i)=>`<article class="diploma-stage">
         <div class="diploma-stage__heading"><span class="diploma-stage__index"><span data-config-text="curriculum.stageLabel">${copy.curriculum.stageLabel}</span> <bdi>${String(i+1).padStart(2,'0')}</bdi> / 08</span>${text('h3',`curriculum.stages.${i}.title`,stage.title)}</div>
@@ -136,7 +166,7 @@ const sections = `
     </section>
     <section class="diploma-section diploma-cohort" aria-labelledby="cohort-title">
       <div>${text('p','cohort.eyebrow',copy.cohort.eyebrow,'eyebrow')}<h2 id="cohort-title" data-config-text="cohort.title">${escape(copy.cohort.title)}</h2></div>
-      <div>${text('p','cohort.description',copy.cohort.description)}${text('p','cohort.note',copy.cohort.note,'diploma-cohort__note')}</div>
+      <div>${text('p','seats.availability',copy.seats.availability,'diploma-cohort__availability')}${text('p','cohort.description',copy.cohort.description)}${text('p','cohort.note',copy.cohort.note,'diploma-cohort__note')}</div>
     </section>
     <section class="diploma-section" id="pricing" aria-labelledby="pricing-title">
       ${heading('pricing','pricing-title')}
@@ -188,7 +218,10 @@ const sections = `
       </div>
     </section>
     <section class="diploma-section diploma-document" id="roadmap-pdf" aria-labelledby="document-title">
-      <div class="diploma-document__icon" aria-hidden="true">PDF<span>↗</span></div><div>${heading('document','document-title')}${text('p','document.meta',copy.document.meta,'diploma-document__meta')}${pdfActions()}${text('p','document.currentTermsNote',copy.document.currentTermsNote,'diploma-document-current')}${policyLinks()}</div>
+      ${heading('resources','document-title')}
+      <div class="diploma-resources">${Object.entries(documents).map(pdfCard).join('')}</div>
+      ${text('p','resources.currentTermsNote',copy.resources.currentTermsNote,'diploma-document-current')}
+      ${policyLinks()}
     </section>
     <section class="diploma-section diploma-faq" id="faq" aria-labelledby="faq-title">
       ${heading('faq','faq-title')}
@@ -250,11 +283,12 @@ const html = `<!doctype html>
         ${text('p', 'hero.description', copy.hero.description, 'diploma-description')}
         ${text('p', 'hero.summary', copy.hero.summary, 'diploma-hero__summary')}
         ${text('p', 'hero.announcement', copy.hero.announcement, 'diploma-announcement')}
+        ${enrollmentSummary}
         <div class="diploma-actions">${register()}<a class="button button--secondary" href="#curriculum" data-config-text="hero.detailsLabel">${copy.hero.detailsLabel}</a></div>
         ${text('p','registrationNote',copy.registrationNote,'diploma-registration-note')}
+        <div class="diploma-pdf-actions">${Object.keys(documents).map(id => pdfView(id, 'short')).join('')}</div>
         ${careerNotice('hero','generalSummary')}
         ${policyLinks()}
-        ${pdfActions(true)}
       </div>
       <div class="diploma-hero__visual">${box()}</div>
     </section>

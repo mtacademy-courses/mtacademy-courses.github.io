@@ -11,7 +11,23 @@ for (const file of ['site-core', 'site-data', 'backend-diploma-data']) {
 }
 const diploma = window.MTAcademyBackend;
 const p = diploma.plan;
-assert.equal(diploma.status, 'open');
+const { registered, max, remaining, percent } = diploma.enrollment;
+assert.ok(Number.isSafeInteger(p.registeredStudents) && p.registeredStudents >= 0 && p.registeredStudents <= p.cohortCapacity.max);
+assert.equal(registered, p.registeredStudents);
+assert.equal(max, p.cohortCapacity.max);
+assert.equal(remaining, max - registered);
+assert.equal(percent, Math.round(registered / max * 100));
+assert.ok(percent >= 0 && percent <= 100);
+assert.equal(diploma.status, remaining === 0 ? 'full' : 'open');
+const fixture = registeredStudents => diploma.calculateEnrollment({registeredStudents, cohortCapacity: {min: 15, max: 20}});
+for (const [count, seats, occupancy] of [[0,20,0], [7,13,35], [17,3,85], [19,1,95], [20,0,100]]) {
+  const result = fixture(count);
+  assert.equal(result.remaining, seats);
+  assert.equal(result.percent, occupancy);
+  assert.equal(result.full, seats === 0);
+}
+for (const invalid of [-1, 21, 0.5, NaN, Infinity, '7']) assert.throws(() => fixture(invalid), /Invalid Backend cohort/);
+assert.throws(() => diploma.calculateEnrollment({registeredStudents: 0, cohortCapacity: {min: 0, max: 0}}), /Invalid Backend cohort/);
 assert.equal(p.studyWeeks * p.sessionsPerWeek, p.totalSessions);
 assert.equal(p.totalSessions * p.sessionHours, p.scheduledHours);
 assert.equal(p.learningHours + p.breakHours, p.scheduledHours);
@@ -37,6 +53,10 @@ const fieldPaths = (value, prefix = '') => Object.entries(value).flatMap(([key, 
 assert.deepEqual(fieldPaths(diploma.translations.ar), fieldPaths(diploma.translations.en), 'Translation field parity');
 for (const locale of ['ar', 'en']) {
   const copy = diploma.translations[locale];
+  assert.ok(copy.seats.registeredLabel && copy.seats.remainingLabel && copy.seats.remainingValue);
+  assert.ok(copy.seats.progress.includes(String(registered)) && copy.seats.progress.includes(String(max)));
+  assert.ok(copy.faq.items.some(item => item.answer.includes(copy.seats.availability)));
+  assert.ok(copy.faq.items.some(item => item.href === '#roadmap-pdf'));
   assert.equal(copy.curriculum.stages.length, 8);
   assert.deepEqual(Array.from(copy.curriculum.stages, stage => stage.modules.length), [1,4,3,4,2,2,2,3]);
   assert.equal(copy.curriculum.stages.flatMap(stage => stage.modules).length, 21);
@@ -115,19 +135,41 @@ assert.equal(diploma.bookingPolicy.refund.settlementCutoff, 'request-sent');
 assert.equal(diploma.bookingPolicy.latePayment.graceDays, 7);
 assert.equal(diploma.bookingPolicy.latePayment.clockStarts, 'installment-due');
 assert.equal(diploma.bookingPolicy.latePayment.writtenNoticeRequired, true);
-const pdf = fs.readFileSync(path.join(root, diploma.document.url.slice(1)));
-assert.equal(pdf.subarray(0,5).toString(), '%PDF-', 'PDF asset signature');
-assert.equal(pdf.length, diploma.document.bytes, 'Measured document size');
-assert.equal(createHash('sha256').update(pdf).digest('hex'), '13da4522268c2c1f781aa8963f79614218435b9da500ffd855f9feb9e32dc551', 'Original PDF unchanged');
-assert.equal(diploma.document.pages, 15);
 const html = fs.readFileSync(path.join(root, 'backend-development-diploma/index.html'), 'utf8');
 assert.equal((html.match(/class="diploma-stage"/g) || []).length, 8);
 assert.equal((html.match(/class="diploma-module"/g) || []).length, 21);
 assert.equal((html.match(/class="diploma-project"/g) || []).length, 9);
-assert.ok(html.includes('data-offering-status="open"'));
-assert.ok(html.includes(`href="${diploma.document.url}" download="${diploma.document.filename}"`));
-assert.ok(html.includes(`href="${diploma.document.url}" target="_blank" rel="noopener noreferrer"`));
-assert.ok(html.includes('تم فتح باب الحجز'));
+const ar = diploma.translations.ar;
+assert.ok(html.includes(`data-offering-status="${diploma.status}"`));
+assert.ok(html.includes(ar.statusLabels[diploma.status]));
+assert.ok(html.includes(`<progress max="${max}" value="${registered}" aria-labelledby="seats-progress">${percent}%</progress>`));
+for (const [field, value] of Object.entries(ar.seats)) {
+  assert.ok(html.includes(`data-config-text="seats.${field}">${value}<`), `Saved Arabic seats.${field}`);
+}
+const expectedPDFs = {
+  overview: [15, '13da4522268c2c1f781aa8963f79614218435b9da500ffd855f9feb9e32dc551'],
+  detailedCurriculum: [20, '3e56fbdc8fc3343327633a98069e55b3d6d50b6ec91ae25af2dab4bea765de4b']
+};
+for (const [id, [pages, hash]] of Object.entries(expectedPDFs)) {
+  const file = diploma.documents[id];
+  assert.match(file.url, /^\/assets\/documents\/[a-z0-9-]+\.pdf$/);
+  assert.match(file.filename, /^MT-Academy-Backend-Diploma-[\w-]+\.pdf$/);
+  const pdf = fs.readFileSync(path.join(root, file.url.slice(1)));
+  assert.equal(pdf.subarray(0,5).toString(), '%PDF-', id);
+  assert.equal(pdf.length, file.bytes, id);
+  assert.equal(createHash('sha256').update(pdf).digest('hex'), hash, id);
+  assert.equal(file.pages, pages);
+  // Both supplied PDFs use uncompressed page dictionaries.
+  assert.equal(pdf.toString('latin1').match(/\/Type\s*\/Page\b/g)?.length, pages);
+  assert.ok(html.includes(`href="${file.url}" download="${file.filename}" data-pdf-download="${id}"`));
+  const view = `href="${file.url}" target="_blank" rel="noopener noreferrer" data-pdf-view="${id}"`;
+  assert.equal(html.split(view).length - 1, id === 'overview' ? 2 : 3, id);
+  for (const copy of Object.values(diploma.translations)) {
+    assert.ok(copy.resources[id].meta.includes((file.bytes / 1000000).toFixed(2)));
+    assert.ok(copy.resources[id].meta.includes(String(pages)));
+  }
+}
+console.log('PASS: enrollment calculations, invalid data, saved progress and both original PDF assets and actions.');
 assert.ok(!/coming.soon|plannedInstructionHours/.test(html));
 assert.equal((html.match(/data-booking-clause=/g) || []).length, 15);
 assert.equal((html.match(/data-application-field=/g) || []).length, 17);

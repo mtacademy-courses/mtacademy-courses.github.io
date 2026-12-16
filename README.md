@@ -21,7 +21,7 @@ The website is Arabic-first, includes a complete English interface, and is built
 - Detailed course dialogs with shareable URL hashes and browser history support
 - Instructor profile, learner reviews, payment methods, and contact options
 - Shared homepage learning-path discovery, with separate data for Udemy, Kids, and the Backend diploma, now open for registration
-- A complete bilingual Backend landing page with open registration, the full curriculum, monthly projects, mentorship, pricing and the original roadmap PDF
+- A complete bilingual Backend landing page with open registration, the full curriculum, monthly projects, mentorship, pricing, seat availability and two downloadable PDFs
 - Dedicated kids page with five levels, genuine session imagery, and parent FAQs
 - Accessible keyboard navigation, labels, dialogs, and live result announcements
 - SEO metadata, Open Graph preview, sitemap, robots file, and structured data
@@ -92,7 +92,7 @@ Opening `index.html` directly is not recommended because URL hashes, navigation 
 │   │   ├── learning-paths-data.js    # Shared homepage cards and translations
 │   │   ├── backend-diploma-data.js   # Program facts, curriculum, projects, prices and translations
 │   │   └── backend-diploma.js        # Registration page controller
-│   ├── documents/                 # Original Backend diploma roadmap PDF
+│   ├── documents/                 # Backend overview and detailed curriculum PDFs
 │   └── images/
 │       ├── brand/, courses/, payment/, reviews/
 │       ├── kids/sessions/           # Optimized full-size images and thumbnails
@@ -144,7 +144,7 @@ The complete landing page lives at [`backend-development-diploma/index.html`](ba
 
 Edit [`assets/js/backend-diploma-data.js`](assets/js/backend-diploma-data.js) for central numeric facts, all 8 stages / 21 modules and their complete topics, nine projects, learning activities, session breakdown, graduation expectations, pricing, PDF metadata, the 17-field application message, all 15 booking/payment/withdrawal clauses, a separate acceptance message and 58 grouped FAQs in Arabic and English. Java 17 precedes SQL, then Spring Boot 4 / Spring 7. Core topics receive repeated practice; Kubernetes deployment is guided; sharding, service mesh and mTLS are introductory. Shared instructor statistics and genuine Udemy evidence remain attributed to prior teaching/mentorship.
 
-`status: 'open'` supplies the homepage and diploma badge. The proposed start is **February 2027**, with a planned **15–20 students**; the exact day and weekly timetable will be confirmed before the cohort begins. WhatsApp buttons use the verified shared contact with localized draft messages, including market-specific pricing messages. Visitors arrange booking confirmation and payment with the academy.
+The homepage and diploma badges show registration as open until the planned maximum is reached. The proposed start is **February 2027**, with a planned **15–20 students**; the exact day and weekly timetable will be confirmed before the cohort begins. WhatsApp buttons use the verified shared contact with localized draft messages, including market-specific pricing messages. Visitors arrange booking confirmation and payment with the academy.
 
 Egyptian pricing: **EGP 16,500** in full, or **EGP 18,000** installments (EGP 4,000 deposit + 7 × EGP 2,000). International pricing: **USD 650** in full, or **USD 750** installments (USD 150 deposit + 6 × USD 100). The deposit is included in the total. Installments start with teaching; dates follow agreed start changes. The complete booking, payment and withdrawal terms are published on the page and must be read before payment.
 
@@ -154,7 +154,9 @@ The revised application asks about age, actual technologies, work/training exper
 
 All 15 approved clauses are visible in saved HTML and translated fully. Clause 13 includes the complete six-paragraph employment/professional-outcomes clarification, while preserving attendance/practice expectations and the existing clause anchor. One bilingual `careerOutcomesNotice` source supplies the full text, contextual summaries and nine related FAQs. Five notices appear near the hero, instructor evidence, career preparation, both pricing plans and the application action; each links to `#career-outcomes-notice`. The academy’s agreed service commitments, legal rights and withdrawal/refund terms remain explicit. `bookingPolicy` keeps the refund deadline (seven calendar days from receiving the request, with the sending date as settlement cutoff) separate from the late-installment grace period (seven days from the due date, with written notice). The refund formula uses the agreed payment-system total divided by 72 and sessions delivered and available to the student. Copy controls use the native Clipboard API after a click, with localized live feedback and manual-copy fallback.
 
-The original 15-page PDF is hosted unchanged at `assets/documents/mt-academy-backend-diploma-overview-roadmap.pdf`. One configuration URL supplies separate native View PDF (new tab) and Download PDF actions. The PDF is unchanged and does not replace the current webpage application instructions and full terms. Curriculum, projects and prices are also available directly in the page, including saved Arabic HTML without JavaScript.
+The [Overview & Roadmap](assets/documents/mt-academy-backend-diploma-overview-roadmap.pdf) (15 pages) and [Detailed Curriculum](assets/documents/mt-academy-backend-diploma-detailed-curriculum-36-weeks.pdf) (20 pages) are served unchanged. Both have native view and download actions at `#roadmap-pdf`. The current application instructions and terms are published on the webpage. Both PDFs, seat availability and the interactive curriculum also work in the saved Arabic HTML without JavaScript.
+
+To update enrollment, change only `plan.registeredStudents` in `assets/js/backend-diploma-data.js` and run the Backend refresh and validation commands below. For example, changing 7 to 8 leaves up to 12 seats and shows 40% occupancy. [Maintenance instructions](docs/platform-maintenance.md#backend-enrollment-and-pdfs) cover PDF replacements and enrollment checks.
 
 The shared pricing area also presents five payment channels at `#diploma-payment-methods`: InstaPay, Vodafone Cash, PayPal, Western Union and bank transfer. Backend `paymentMethods` data owns their stable IDs, bilingual names, coordination guidance and inquiry draft; the payment-method FAQ derives its list from those names. Neutral inline icons are decorative, and tiles do not select or process payments. The contact action opens a localized WhatsApp draft using the existing academy contact; no receiving account, fees or currency support is inferred. Initial fragment navigation is realigned after localization/layout, unless the visitor has already interacted.
 

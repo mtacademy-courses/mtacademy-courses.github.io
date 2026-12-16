@@ -9,10 +9,18 @@
     durationMonths: 9, studyWeeks: 36, sessionsPerWeek: 2, totalSessions: 72,
     sessionHours: 5, scheduledHours: 360, learningHours: 324, breakHours: 36,
     independentPractice: { min: 12, max: 16 }, projectCount: 9,
+    registeredStudents: 7,
     cohortCapacity: { min: 15, max: 20 },
     start: { year: 2027, month: 2, status: 'proposed' },
     javaVersion: 17, springBootVersion: 4, springVersion: 7
   };
+  function calculateEnrollment({registeredStudents: registered, cohortCapacity: {min, max}}) {
+    if (![min, max, registered].every(Number.isSafeInteger) || min < 1 || min > max || registered < 0 || registered > max) {
+      throw new RangeError('Invalid Backend cohort capacity or registered student count');
+    }
+    return { registered, max, remaining: max - registered, percent: Math.round(100 * registered / max), full: registered === max };
+  }
+  const enrollment = calculateEnrollment(plan);
   const pricingPlans = [
     { id: 'egypt', currency: 'EGP', full: 16500, total: 18000, deposit: 4000, count: 7, monthly: 2000 },
     { id: 'international', currency: 'USD', full: 650, total: 750, deposit: 150, count: 6, monthly: 100 }
@@ -186,7 +194,14 @@
     ['Build, secure and test Spring REST APIs with persistent data.', 'ابنِ واجهات REST باستخدام Spring، وأمّنها واختبرها واربطها ببيانات دائمة.'],
     ['Collaborate through Git, automate checks and deploy services with guidance.', 'تعاون باستخدام Git، شغّل الفحوصات آليًا وانشر الخدمات بتوجيه المدرّب.']
   ];
-  const document = { url: '/assets/documents/mt-academy-backend-diploma-overview-roadmap.pdf', filename: 'MT-Academy-Backend-Diploma-Overview-Roadmap.pdf', pages: 15, bytes: 2414903 };
+  const documents = {
+    overview: { url: '/assets/documents/mt-academy-backend-diploma-overview-roadmap.pdf', filename: 'MT-Academy-Backend-Diploma-Overview-Roadmap.pdf', pages: 15, bytes: 2414903 },
+    detailedCurriculum: {
+      url: '/assets/documents/mt-academy-backend-diploma-detailed-curriculum-36-weeks.pdf',
+      filename: 'MT-Academy-Backend-Diploma-Detailed-Curriculum-36-Weeks.pdf',
+      pages: 20, bytes: 2016714
+    }
+  };
   const number = value => value.toLocaleString('en-US');
   const bookingPolicy = {
     refund: {calendarDays: 7, clockStarts: 'request-received', settlementCutoff: 'request-sent'},
@@ -602,7 +617,16 @@
     const months = ar ? `${plan.durationMonths} شهور` : `${plan.durationMonths} months`;
     const facts = ar ? `${months} · ${plan.totalSessions} جلسة مباشرة · ${plan.projectCount} مشاريع` : `${months} · ${plan.totalSessions} live sessions · ${plan.projectCount} projects`;
     const start = ar ? `فبراير ${plan.start.year} — بداية مقترحة` : `February ${plan.start.year} — proposed start`;
-    const capacity = `${plan.cohortCapacity.min}–${plan.cohortCapacity.max}`;
+    const capacity = ar ? `من ${plan.cohortCapacity.min} إلى ${plan.cohortCapacity.max}` : `${plan.cohortCapacity.min}–${plan.cohortCapacity.max}`;
+    const { registered, remaining, max, full } = enrollment;
+    const fullLabel = pick(['This cohort is full', 'اكتمل عدد الدفعة الحالية']);
+    const registeredText = ar
+      ? `عدد المسجّلين حاليًا ${registered}`
+      : `${registered} ${registered === 1 ? 'student' : 'students'} currently registered`;
+    const remainingText = full ? fullLabel : remaining === 1 ? pick(['1 seat remaining', 'متبقي مكان واحد'])
+      : pick([`Up to ${remaining} seats remaining`, remaining === 2 ? 'متاح حتى مكانين' : `متاح حتى ${remaining} ${remaining <= 10 ? 'أماكن' : 'مكان'}`]);
+    const availability = `${registeredText} · ${remainingText}`;
+    const documentMeta = ({pages, bytes}) => `PDF · ${pages} ${ar ? 'صفحة' : 'pages'} · ${(bytes / 1000000).toFixed(2)} ${ar ? 'ميجابايت' : 'MB'}`;
     const practiceHours = `${plan.independentPractice.min}–${plan.independentPractice.max}`;
     const fullPrices = pricingPlans.map((p,i) => ar
       ? `${i === 0 ? 'مصر' : 'دوليًا'}: ${number(p.full)} ${p.currency} دفعة واحدة، أو ${number(p.total)} ${p.currency} بالتقسيط.`
@@ -610,7 +634,14 @@
     const installmentEquations = pricingPlans.map(p => `${p.currency} ${number(p.deposit)} + ${p.count} × ${p.currency} ${number(p.monthly)} = ${p.currency} ${number(p.total)}`).join('; ');
     const sessionSummary = sessionBlocks.map(block => `${block.minutes} ${ar ? 'دقيقة' : 'min'}: ${pick(block.label)}`).join(ar ? '؛ ' : '; ');
     translations[locale] = {
-      statusLabels: { open: pick(['Registration is now open', 'تم فتح باب الحجز']) },
+      seats: {
+        registeredLabel: pick(['Currently registered', 'المسجّلين حاليًا']),
+        remainingLabel: pick(['Seats remaining', 'الأماكن المتبقية']),
+        remainingValue: full ? '0' : remaining === 1 ? pick(['1 seat', 'مكان واحد']) : pick([`Up to ${remaining}`, `حتى ${remaining}`]),
+        progress: pick([`${registered} of ${max} registered`, `عدد المسجّلين ${registered} من أصل ${max}`]),
+        availability
+      },
+      statusLabels: { full: fullLabel, open: pick(['Registration is now open', 'تم فتح باب الحجز']) },
       seo: { title: pick(['Java & Spring Boot Backend Diploma — Registration Open | MT Academy', 'دبلومة Backend باستخدام Java وSpring Boot — الحجز مفتوح | MT Academy']), description: pick([`Start from zero: ${facts}. Full curriculum, mentorship, prices and nine monthly projects. Registration open; ${start}.`, `ابدأ من الصفر: ${facts}. المنهج الكامل، المتابعة، الأسعار والمشاريع الشهرية. الحجز مفتوح؛ ${start}.`]), socialImageAlt: pick(['MT Academy — Backend Development Diploma · Registration open', 'MT Academy — دبلومة Backend · الحجز مفتوح']) },
       card: { tag: pick(['For complete beginners · Registration open', 'للمبتدئين من الصفر · الحجز مفتوح']), title: pick(['Backend Development Diploma','دبلومة تطوير Backend']), description: pick(['Build, test and deploy with Java & Spring Boot. Practical projects and mentorship with Mohamed Tamer. Registration is now open.', 'ابنِ واختبر وانشر باستخدام Java وSpring Boot، مع مشاريع عملية وتوجيه محمد تامر. تم فتح باب الحجز.']), facts, cta: pick(['Explore the diploma & application', 'اكتشف الدبلومة وخطوات التقديم']) },
       hero: { eyebrow: 'MT ACADEMY / BACKEND DEVELOPMENT', title: pick(['Backend Development Diploma', 'دبلومة تطوير Backend']), audience: pick(['For complete beginners, from zero', 'للمبتدئين من الصفر']), description: pick(['From your first Java program to a backend you can build, test, deploy and explain. Learn through practice with Mohamed Tamer, your trainer and mentor.', 'من أول برنامج Java إلى Backend تقدر تبنيه وتختبره وتنشره وتشرح قراراته. تعلّم بالتطبيق مع محمد تامر، المدرّب والموجّه خلال الدبلومة.']), summary: facts, announcement: start, detailsLabel: pick(['Explore the curriculum', 'اكتشف المنهج']), contactLabel: pick(['Start your application', 'ابدأ التقديم']), returnLabel: pick(['Explore all learning paths','اكتشف كل مسارات التعلّم']) },
@@ -632,7 +663,7 @@
       practice: { title: pick(['Build, explain, test and improve.', 'ابنِ، اشرح، اختبر، وحسّن.']), description: pick(['Progress through visible work, feedback and revisions. Reviews rotate across submissions; support uses agreed channels.', 'تقدّم من خلال عمل واضح وملاحظات وتعديلات. تتناوب المراجعات بين التسليمات، ويكون الدعم عبر القنوات المتفق عليها.']), items: practice.map(([title,description])=>({title:pick(title),description:pick(description)})) },
       session: { title: pick(['Inside a five-hour session', 'جوه الجلسة ذات الخمس ساعات']), description: pick([`${plan.sessionHours * 60} scheduled minutes: ${plan.learningHours / plan.totalSessions * 60} learning minutes + ${plan.breakHours / plan.totalSessions * 60} break minutes.`, `${plan.sessionHours * 60} دقيقة مجدولة: ${plan.learningHours / plan.totalSessions * 60} دقيقة تعلّم + ${plan.breakHours / plan.totalSessions * 60} دقيقة استراحات.`]), minuteLabel: pick(['min','دقيقة']), items: sessionBlocks.map(block=>({minutes:String(block.minutes),label:pick(block.label)})) },
       graduation: { title: pick(['Show the work. Explain the decisions.', 'ورّي شغلك. واشرح قراراتك.']), description: pick(['Learning and assessment expectations for graduation and your next steps.', 'توقّعات التعلّم والتقييم عند إتمام الدبلومة، والاستعداد لخطوتك التالية.']), items: graduation.map(([title,description])=>({title:pick(title),description:pick(description)})) },
-      cohort: { eyebrow: pick(['THE FIRST COHORT','الدفعة الأولى']), title: ar ? `${capacity} طالبًا` : `${capacity} students`, description: start, note: pick(['Planned cohort capacity. The exact start day and weekly timetable will be confirmed before the cohort begins.', 'سعة الدفعة المخططة. يتم تأكيد يوم البداية والجدول الأسبوعي قبل بدء الدفعة.']) },
+      cohort: { eyebrow: pick(['THE FIRST COHORT','الدفعة الأولى']), title: ar ? `${capacity} طالب` : `${capacity} students`, description: start, note: pick(['Planned cohort capacity. The exact start day and weekly timetable will be confirmed before the cohort begins.', 'سعة الدفعة المخططة. يتم تأكيد يوم البداية والجدول الأسبوعي قبل بدء الدفعة.']) },
       pricing: { title: pick(['Choose how you pay for the complete diploma.', 'اختَر طريقة دفع الدبلومة كاملة.']), description: pick(['Both markets and both payment options are shown below. Contact the academy to arrange your booking and payment.', 'الأسعار للسوقين وخيارات الدفع متاحة بوضوح. تواصل مع الأكاديمية لترتيب الحجز والدفع.']), fullLabel: pick(['Full payment · complete diploma','دفعة واحدة · الدبلومة كاملة']), installmentLabel: pick(['Installment total · complete diploma','إجمالي التقسيط · الدبلومة كاملة']), depositLabel: pick(['Booking deposit, included in total','مقدم الحجز، ضمن الإجمالي']), notes: [
         pick(['The deposit is included in the installment total; it is not an extra fee.', 'مقدم الحجز جزء من إجمالي التقسيط، وليس رسومًا إضافية.']),
         pick(['Monthly installments begin with teaching; due dates are provided in writing before payment.', 'تبدأ الأقساط مع التدريس، وتُوضّح مواعيدها كتابة قبل الدفع.']),
@@ -640,7 +671,28 @@
         pick(['Payment dates move with any agreed change to the cohort start.', 'تتحرك مواعيد الدفع مع أي تغيير متفق عليه في بداية الدفعة.']),
         pick(['The agreed price is fixed after booking confirmation. Read the complete terms below before payment.', 'السعر المتفق عليه ثابت بعد تأكيد الحجز. اقرأ الشروط كاملة أدناه قبل الدفع.'])
       ], plans: pricingPlans.map(p=>({ title: p.id === 'egypt' ? pick(['Egyptian students','للطلاب المصريين']) : pick(['International students outside Egypt','للطلاب الدوليين من خارج مصر']), full: `${p.currency} ${number(p.full)}`, total:`${p.currency} ${number(p.total)}`, deposit:`${p.currency} ${number(p.deposit)}`, installments: ar ? `${p.count} أقساط شهرية، كل منها ${number(p.monthly)} ${p.currency}` : `${p.count} monthly installments of ${p.currency} ${number(p.monthly)}`, equation:`${number(p.deposit)} + ${p.count} × ${number(p.monthly)} = ${number(p.total)} ${p.currency}`, contactLabel:pick(['Apply with this pricing plan','قدّم بالخطة دي']), inquiryMessage:pick([`Hello, I would like to apply for the Java & Spring Boot Backend Development Diploma with interest in the ${p.id === 'egypt' ? 'Egyptian' : 'international'} student pricing plan. Please clarify the scheduling status and the application and payment steps.`, `مرحبًا، أرغب في التقديم لدبلومة Backend باستخدام Java وSpring Boot بخطة ${p.id === 'egypt' ? 'الطلاب المصريين' : 'الطلاب الدوليين'}. أرجو توضيح حالة المواعيد وخطوات التقديم والدفع الكامل أو التقسيط.`]) })) },
-      document: { title:pick(['Keep the full roadmap close.', 'خريطة الدبلومة معاك في ملف واحد.']), description:pick(['Backend Development Diploma — Overview & Roadmap. The original programme document: curriculum, monthly projects, learning approach, graduation expectations and payment notes.', 'دبلومة Backend — النظرة العامة وخريطة التعلّم. الملف الأصلي للبرنامج: المنهج والمشاريع الشهرية وأسلوب التعلّم وتوقّعات التخرّج وملاحظات الدفع.']), meta: `PDF · ${document.pages} ${ar ? 'صفحة' : 'pages'} · ${(document.bytes / 1000000).toFixed(2)} MB`, view:pick(['View PDF','عرض الملف']),download:pick(['Download PDF','تحميل الملف']), newTab:pick(['Opens in a new tab','يفتح في تبويب جديد']) },
+      resources: {
+        title: pick(['Explore the diploma resources', 'استكشف تفاصيل الدبلومة']),
+        description: pick(['Start with the programme overview or see what you’ll study and build each week.', 'اتعرّف على نظام الدبلومة أو شوف هتدرس إيه وهتطبّق على إيه كل أسبوع.']),
+        view: pick(['View PDF', 'عرض الملف']),
+        download: pick(['Download PDF', 'تحميل الملف']),
+        newTab: pick(['Opens in a new tab', 'يفتح في تبويب جديد']),
+        currentTermsNote: pick(['Read the current application instructions and full booking, payment and withdrawal terms on this page.', 'راجع خطوات التقديم الحالية وشروط الحجز والدفع والانسحاب كاملة على الصفحة دي.']),
+        overview: {
+          title: pick(['Overview & Roadmap', 'نظرة عامة وخريطة التعلّم']),
+          short: pick(['Overview & Roadmap PDF', 'نظرة عامة على الدبلومة PDF']),
+          description: pick(['Explore the learning stages, monthly projects, teaching approach, graduation requirements and pricing.', 'اتعرّف على مراحل التعلّم والمشاريع الشهرية وطريقة التدريس ومتطلبات التخرّج والأسعار.']),
+          meta: documentMeta(documents.overview)
+        },
+        detailedCurriculum: {
+          title: pick(['Detailed Curriculum', 'المنهج التفصيلي']),
+          short: pick(['Detailed Curriculum PDF', 'المنهج التفصيلي PDF']),
+          badge: pick([`${plan.studyWeeks}-week study plan`, `خطة دراسية لمدة ${plan.studyWeeks} أسبوع`]),
+          link: pick([`View the complete ${plan.studyWeeks}-week curriculum`, `استعرض المنهج التفصيلي للـ ${plan.studyWeeks} أسبوع`]),
+          description: pick([`Follow the weekly plan for all ${plan.totalSessions} sessions, including topics, hands-on practice, activities and projects.`, `شوف موضوعات الـ ${plan.totalSessions} سيشن بالترتيب، والتطبيقات العملية والأنشطة والمشاريع اللي هتشتغل عليها كل أسبوع.`]),
+          meta: documentMeta(documents.detailedCurriculum)
+        }
+      },
       faq: { title:pick(['Questions before you book', 'أسئلة قبل ما تحجز']), contact:pick(['For anything else, contact the academy to confirm the details.', 'لو عندك سؤال تاني، تواصل مع الأكاديمية لتأكيد التفاصيل.']), items: [
         [['Is registration open?', 'هل الحجز مفتوح؟'], ['Yes. Contact the academy on WhatsApp to arrange booking and payment. Opening the link does not complete registration.', 'أيوه، الحجز مفتوح. تواصل مع الأكاديمية على WhatsApp لترتيب الحجز والدفع. فتح الرابط لا يُكمل التسجيل.']],
         [['Is it suitable for complete beginners?', 'هل الدبلومة مناسبة للمبتدئين من الصفر؟'], ['Yes. The path starts from your first Java program and builds towards backend applications.', 'أيوه، يبدأ المسار من أول برنامج Java ويتدرج إلى بناء تطبيقات Backend.']],
@@ -657,12 +709,12 @@
         [['When are AI tools introduced?', 'متى تُستخدم أدوات AI؟'], ['After programming and testing foundations. Codex and Claude Code work is reviewed through diffs and checks. Assessment also includes an unaided task.', 'بعد أساسيات البرمجة والاختبار. يُراجع العمل بمساعدة Codex وClaude Code عبر الفروق والفحوصات. يشمل التقييم مهمة دون مساعدة أيضًا.']],
         [['When is the proposed start?', 'متى البداية المقترحة؟'], [start + '.', start + '.']],
         [['When will the timetable be confirmed?', 'متى يتم تأكيد الجدول؟'], ['The exact start day and weekly timetable will be confirmed before the cohort begins.', 'يتم تأكيد يوم البداية والجدول الأسبوعي قبل بدء الدفعة.']],
-        [['How many students are planned?', 'ما العدد المخطط للدفعة الأولى؟'], [`${capacity} students. This is planned cohort capacity.`, `${capacity} طالبًا. هذه سعة الدفعة المخططة.`]],
+        [['How many places are available?', 'كام مكان متاح في الدفعة الأولى؟'], [`The planned cohort size is ${capacity} students. ${availability}.`, `العدد المخطط للدفعة ${capacity} طالب. ${availability}.`]],
         [['What are the prices?', 'ما أسعار مصر والدولي؟'], [fullPrices,fullPrices]],
         [['Is the deposit included in the installment total?', 'هل مقدم الحجز ضمن إجمالي التقسيط؟'], [`Yes. ${installmentEquations}. The deposit is not an extra fee.`, `نعم. ${installmentEquations}. المقدم ليس رسومًا إضافية.`]],
         [['When do installments start?', 'متى تبدأ الأقساط؟'], ['When teaching begins. Payment dates move with any agreed change to the cohort start.', 'عند بدء التدريس. تتحرك مواعيد الدفع مع أي تغيير متفق عليه في بداية الدفعة.']],
         [['How do I arrange booking and payment?', 'كيف أرتّب الحجز والدفع؟'], ['Read How to apply and the published terms, then send your application information on WhatsApp. Booking requires completed information, agreement to terms, required payment, and academy confirmation.', 'اقرأ خطوات التقديم والشروط المنشورة، وبعدها ابعت بياناتك على WhatsApp. الحجز يحتاج استكمال البيانات والموافقة على الشروط وسداد المبلغ المطلوب وتأكيد الأكاديمية.']],
-        [['How do I view or download the roadmap?', 'كيف أعرض أو أحمّل خريطة الدبلومة؟'], ['Use View PDF to open the original 15-page document in a new tab, or Download PDF to save it using your browser.', 'استخدم عرض الملف لفتح المستند الأصلي ذي الـ15 صفحة في تبويب جديد، أو تحميل الملف لحفظه باستخدام المتصفح.']],
+        [['How can I access the full curriculum?', 'إزاي أقدر أشوف المنهج بالكامل؟'], [`Explore the interactive curriculum here, or view and download both PDFs. Overview & Roadmap explains the programme structure. Detailed Curriculum covers the ${plan.studyWeeks}-week study plan.`, `تقدر تستعرض المنهج التفاعلي على الصفحة، أو تعرض وتحمّل ملفين PDF. الأول بيشرح نظام الدبلومة وخريطة التعلّم، والتاني فيه المنهج التفصيلي على مدار ${plan.studyWeeks} أسبوع.`]],
         [['How do I get booking and withdrawal terms?', 'كيف أحصل على شروط الحجز والانسحاب؟'], ['All 15 booking, payment and withdrawal terms are published in the Booking terms section of this page. Read them before payment.', 'شروط الحجز والدفع والانسحاب الـ15 منشورة كاملة في قسم شروط الحجز على الصفحة. اقرأها قبل الدفع.']]
       ].map(([question,answer])=>({question:pick(question),answer:pick(answer)})) },
       closing: { title:pick(['Ready to build your first backend?', 'جاهز تبني أول Backend بإيدك؟']), description:pick(['Applications are open. Review the programme, read the terms, prepare your information and contact MT Academy to begin your application.', 'التقديم مفتوح. راجع البرنامج، اقرأ الشروط، جهّز بياناتك وتواصل مع MT Academy لبدء طلب التقديم.']) }
@@ -764,7 +816,28 @@
       {id:'payments', title:pick(['Payments & installments','الدفع والأقساط'])},
       {id:'withdrawals', title:pick(['Withdrawal, refunds & changes','الانسحاب والاسترداد والتغييرات'])}
     ];
-    translations[locale].document.currentTermsNote = pick(['The original PDF is unchanged. Read the current application instructions and complete booking, payment and withdrawal terms on this webpage.', 'الملف الأصلي لم يتغير. اقرأ خطوات التقديم الحالية وشروط الحجز والدفع والانسحاب كاملة على الصفحة.']);
+    faq.items[20].href = '#roadmap-pdf';
+    faq.items[20].linkLabel = pick(['View both documents', 'استعرض الملفين']);
+    if (full) {
+      const copy = translations[locale];
+      copy.seo.title = `${copy.hero.title} — ${fullLabel} | MT Academy`;
+      copy.seo.description = `${facts}. ${fullLabel}. ${start}.`;
+      copy.seo.socialImageAlt = copy.seo.title;
+      copy.card.tag = fullLabel;
+      copy.card.description = copy.hero.description;
+      copy.card.cta = copy.hero.detailsLabel;
+      copy.hero.contactLabel = pick(['Contact the academy', 'تواصل مع الأكاديمية']);
+      copy.inquiryMessage = pick(['Hello, I have a question about the Backend Development Diploma.', 'أهلًا، عندي استفسار عن دبلومة تطوير Backend.']);
+      copy.closing.description = fullLabel;
+      copy.application.description = fullLabel;
+      copy.application.whatsappLabel = copy.hero.contactLabel;
+      copy.pricing.description = fullLabel;
+      for (const option of copy.pricing.plans) {
+        option.contactLabel = copy.hero.contactLabel;
+        option.inquiryMessage = copy.inquiryMessage;
+      }
+      faq.items[0].answer = fullLabel;
+    }
 
   }
   // Existing instructor evidence and related paths remain separately attributed.
@@ -860,7 +933,7 @@
   const path = '/backend-development-diploma/';
   window.MTAcademyBackend = window.MTAcademyCore.deepFreeze({
     id: 'backend-diploma', name: 'Backend Development Diploma with Java & Spring Boot', path,
-    status: 'open', bookingPolicy, technologies: [`Java ${plan.javaVersion}`,`Spring Boot ${plan.springBootVersion}`,`Spring ${plan.springVersion}`], plan, pricingPlans, sessionBlocks, document, experience,
+    status: enrollment.full ? 'full' : 'open', enrollment, calculateEnrollment, bookingPolicy, technologies: [`Java ${plan.javaVersion}`,`Spring Boot ${plan.springBootVersion}`,`Spring ${plan.springVersion}`], plan, pricingPlans, sessionBlocks, documents, experience,
     instructor: {name: 'Mohamed Tamer', role: 'instructor-and-mentor'},
     evidenceLinks: {udemy: site.contact.enrollmentUrl, reviews: '/#reviews'},
     visual: {src: '/assets/images/backend/backend-development-diploma-box.webp', width: 1254, height: 1254, viewport: {left:154,top:37,width:990,height:1160}},
