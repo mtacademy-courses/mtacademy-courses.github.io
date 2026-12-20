@@ -8,9 +8,9 @@
     getByPath, firstValue, createElement, setAutoDirection, getValidRating, buildCatalogSchema,
     isNonEmptyArray, localeCode, getSupportedLocales, findLocaleDescriptor,
     localizedObject, getInitialLocale, safeMediaSource, safeHref,
-    isExternalHttpLink, configureLink, applySiteConfiguration, applyAccessibleLabels,
-    initLanguageSwitching, initMobileNavigation, absoluteHttpUrl, initActiveNavigation,
-    initTopLinks, initPathNavigation, initMotionSystem, initHeaderMotion, motionDuration, saveLocale, renderKidsOffering, renderLearningPaths,
+    configureLink, applySiteConfiguration, applyAccessibleLabels,
+    initLanguageSwitching, initMobileNavigation, initActiveNavigation,
+    initTopLinks, initPathNavigation, initMotionSystem, initHeaderMotion, motionDuration, saveLocale, renderKidsOffering,
   } = window.MTAcademyCore;
   let motionController = {
     observeElements: () => {},
@@ -93,6 +93,7 @@
     return {
       ...rawSiteConfig,
       ...translation,
+      paths: window.MTAcademyPaths.translations[locale],
       locale,
       direction,
       seo: {
@@ -151,510 +152,9 @@
     };
   };
 
-  const renderHeroTopics = (siteConfig) => {
-    const container = document.querySelector("[data-hero-topics]");
-    if (!container) return;
-    const topics = siteConfig.hero && Array.isArray(siteConfig.hero.topics)
-      ? siteConfig.hero.topics.map(textValue).filter(Boolean)
-      : [];
-    const fragment = document.createDocumentFragment();
-    topics.forEach((topic, index) => {
-      const element = createElement("span", "", topic);
-      element.style.setProperty("--hero-topic-index", String(index));
-      setAutoDirection(element);
-      fragment.append(element);
-    });
-    container.replaceChildren(fragment);
-    const label = textValue(siteConfig.interface && siteConfig.interface.heroTopicsLabel);
-    if (label) container.setAttribute("aria-label", label);
-    container.hidden = topics.length === 0;
-  };
-
-  const parsePromotionTimestamp = (value) => {
-    const timestamp = textValue(value);
-    if (!timestamp || !/(?:z|[+-]\d{2}:\d{2})$/i.test(timestamp)) return Number.NaN;
-    return Date.parse(timestamp);
-  };
-
-  const getPromotionState = (promotion, now = Date.now()) => {
-    const config = promotion && typeof promotion === "object" ? promotion : {};
-    const nowTimestamp = Number(now);
-    const startTimestamp = parsePromotionTimestamp(config.startsAt);
-    const endTimestamp = parsePromotionTimestamp(config.endsAt);
-    const discountPercent = Number(config.discountPercent);
-    const baseState = {
-      state: "invalid",
-      startTimestamp,
-      endTimestamp,
-      nowTimestamp,
-      remainingMilliseconds: 0,
-      millisecondsUntilStart: 0,
-      millisecondsUntilEnd: 0,
-      discountPercent,
-    };
-
-    if (config.enabled !== true) return { ...baseState, state: "disabled" };
-    if (!Number.isFinite(nowTimestamp)
-      || !Number.isFinite(startTimestamp)
-      || !Number.isFinite(endTimestamp)
-      || endTimestamp <= startTimestamp
-      || !Number.isFinite(discountPercent)
-      || discountPercent <= 0) {
-      return baseState;
-    }
-
-    if (nowTimestamp < startTimestamp) {
-      const millisecondsUntilStart = startTimestamp - nowTimestamp;
-      return {
-        ...baseState,
-        state: "upcoming",
-        remainingMilliseconds: millisecondsUntilStart,
-        millisecondsUntilStart,
-        millisecondsUntilEnd: endTimestamp - nowTimestamp,
-      };
-    }
-
-    if (nowTimestamp >= endTimestamp) return { ...baseState, state: "expired" };
-
-    const millisecondsUntilEnd = endTimestamp - nowTimestamp;
-    return {
-      ...baseState,
-      state: "active",
-      remainingMilliseconds: millisecondsUntilEnd,
-      millisecondsUntilEnd,
-    };
-  };
-
-  try {
-    Object.defineProperty(window, "MTAcademyPromotion", {
-      configurable: true,
-      value: Object.freeze({ getState: getPromotionState }),
-      writable: false,
-    });
-  } catch {
-    // The campaign remains functional if a host page reserves this test hook.
-  }
-
-  const initPromotion = (initialConfig) => {
-    const root = document.documentElement;
-    const panel = document.querySelector("[data-promotion]");
-    const flag = document.querySelector("[data-promotion-flag]");
-    const dialog = document.querySelector("#promotion-dialog");
-    const dialogClose = document.querySelector("#promotion-dialog-close");
-    const dialogCta = document.querySelector("#promotion-dialog-cta");
-    const status = document.querySelector("[data-promotion-status]");
-    const countdowns = [...document.querySelectorAll("[data-promotion-countdown]")];
-    const discounts = [...document.querySelectorAll("[data-promotion-discount]")];
-    const values = Object.fromEntries(["days", "hours", "minutes", "seconds"].map((unit) => [
-      unit,
-      [...document.querySelectorAll(`[data-countdown-value="${unit}"]`)],
-    ]));
-
-    if (!panel
-      || !(flag instanceof HTMLButtonElement)
-      || !(dialog instanceof HTMLDialogElement)
-      || !(dialogClose instanceof HTMLButtonElement)
-      || !(dialogCta instanceof HTMLAnchorElement)
-      || !countdowns.length
-      || Object.values(values).some((elements) => !elements.length)) {
-      root.removeAttribute("data-promotion-active");
-      if (panel) panel.hidden = true;
-      if (flag instanceof HTMLElement) flag.hidden = true;
-      if (dialog instanceof HTMLElement) dialog.hidden = true;
-      return { update: () => {} };
-    }
-
-    const MAX_TIMEOUT_DELAY = 2147483647;
-    const SECOND = 1000;
-    const MINUTE = 60 * SECOND;
-    const HOUR = 60 * MINUTE;
-    const DAY = 24 * HOUR;
-    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const dialogs = [...document.querySelectorAll("dialog")];
-    const memorySeenCampaigns = new Set();
-    let promotion = {};
-    let promotionState = getPromotionState(promotion);
-    let intervalId = null;
-    let boundaryTimeoutId = null;
-    let autoOpenTimeoutId = null;
-    let closeTimeoutId = null;
-    let openFrameId = null;
-    let isActive = false;
-    let autoOpenAttemptedId = "";
-    let focusReturnTarget = null;
-    let restoreFocusAfterClose = true;
-    let numberFormatter = new Intl.NumberFormat("en", {
-      minimumIntegerDigits: 2,
-      useGrouping: false,
-    });
-
-    const clearIntervalTimer = () => {
-      if (intervalId === null) return;
-      window.clearInterval(intervalId);
-      intervalId = null;
-    };
-
-    const clearBoundaryTimer = () => {
-      if (boundaryTimeoutId === null) return;
-      window.clearTimeout(boundaryTimeoutId);
-      boundaryTimeoutId = null;
-    };
-
-    const clearAutoOpenTimer = () => {
-      if (autoOpenTimeoutId === null) return;
-      window.clearTimeout(autoOpenTimeoutId);
-      autoOpenTimeoutId = null;
-    };
-
-    const clearDialogTimers = () => {
-      if (closeTimeoutId !== null) window.clearTimeout(closeTimeoutId);
-      if (openFrameId !== null) window.cancelAnimationFrame(openFrameId);
-      closeTimeoutId = null;
-      openFrameId = null;
-    };
-
-    const removePromotionBadges = () => {
-      document.querySelectorAll("[data-promotion-course-badge]").forEach((badge) => {
-        const container = badge.parentElement;
-        badge.remove();
-        if (container
-          && (container.classList.contains("course-card__badges")
-            || container.classList.contains("dialog-course__eyebrow"))
-          && !container.childElementCount) {
-          container.remove();
-        }
-      });
-    };
-
-    const formatValue = (value) => {
-      try {
-        return numberFormatter.format(value);
-      } catch {
-        return String(value).padStart(2, "0");
-      }
-    };
-
-    const renderRemainingTime = (remainingMilliseconds) => {
-      const totalSeconds = Math.max(1, Math.ceil(remainingMilliseconds / SECOND));
-      const remaining = {
-        days: Math.floor(totalSeconds / (DAY / SECOND)),
-        hours: Math.floor((totalSeconds % (DAY / SECOND)) / (HOUR / SECOND)),
-        minutes: Math.floor((totalSeconds % (HOUR / SECOND)) / (MINUTE / SECOND)),
-        seconds: totalSeconds % (MINUTE / SECOND),
-      };
-
-      Object.entries(remaining).forEach(([unit, value]) => {
-        values[unit].forEach((element) => {
-          element.textContent = formatValue(value);
-        });
-      });
-    };
-
-    const clearCountdowns = () => {
-      Object.values(values).flat().forEach((element) => {
-        element.textContent = "";
-      });
-      countdowns.forEach((countdown) => countdown.removeAttribute("datetime"));
-    };
-
-    const sessionKey = () => {
-      const id = textValue(promotion.id);
-      return id ? `mt-academy-promotion-${id}-seen` : "";
-    };
-
-    const wasSeenThisSession = () => {
-      const key = sessionKey();
-      if (!key) return true;
-      if (memorySeenCampaigns.has(key)) return true;
-      try {
-        return window.sessionStorage.getItem(key) === "true";
-      } catch {
-        return false;
-      }
-    };
-
-    const markSeenThisSession = () => {
-      const key = sessionKey();
-      if (!key) return;
-      memorySeenCampaigns.add(key);
-      clearAutoOpenTimer();
-      try {
-        window.sessionStorage.setItem(key, "true");
-      } catch {
-        // The in-memory marker still prevents another automatic opening on this page.
-      }
-    };
-
-    const anotherDialogIsOpen = () => dialogs.some((candidate) => candidate !== dialog && candidate.open);
-    const mobileNavigationIsOpen = () => document.body.classList.contains("mobile-nav-open")
-      || document.querySelector("#mobile-menu-toggle")?.getAttribute("aria-expanded") === "true";
-    const focusableSelector = "a[href], button:not([disabled]), [tabindex]:not([tabindex='-1'])";
-
-    const finishDialogClose = () => {
-      closeTimeoutId = null;
-      if (dialog.open) dialog.close();
-    };
-
-    const closePopup = (immediate = reducedMotion.matches, restoreFocus = true) => {
-      if (!dialog.open) return;
-      restoreFocusAfterClose = restoreFocus;
-      dialog.inert = true;
-      dialog.classList.remove("is-visible");
-      dialog.classList.add("is-closing");
-      if (closeTimeoutId !== null) window.clearTimeout(closeTimeoutId);
-      closeTimeoutId = null;
-      if (immediate) finishDialogClose();
-      else closeTimeoutId = window.setTimeout(finishDialogClose, motionDuration());
-    };
-
-    const openPopup = (trigger = null, automatic = false) => {
-      const current = getPromotionState(promotion);
-      if (current.state !== "active" || anotherDialogIsOpen() || mobileNavigationIsOpen()) return false;
-      clearDialogTimers();
-      focusReturnTarget = trigger instanceof HTMLElement
-        ? trigger
-        : (document.activeElement instanceof HTMLElement && document.activeElement !== document.body
-          ? document.activeElement
-          : null);
-      restoreFocusAfterClose = true;
-      dialog.hidden = false;
-      dialog.inert = false;
-      dialog.removeAttribute("aria-hidden");
-      try {
-        dialog.showModal();
-      } catch {
-        return false;
-      }
-      markSeenThisSession();
-      document.body.classList.add("promotion-dialog-open");
-      lockPageScroll("promotion-dialog");
-      void dialog.offsetHeight;
-      openFrameId = window.requestAnimationFrame(() => {
-        openFrameId = null;
-        if (!dialog.open || !isActive) return;
-        dialog.classList.add("is-visible");
-        if (!automatic || document.activeElement === document.body) dialogClose.focus({ preventScroll: true });
-      });
-      return true;
-    };
-
-    const scheduleAutomaticOpen = () => {
-      const id = textValue(promotion.id);
-      const delay = Number(promotion.autoOpenDelay);
-      if (!id
-        || autoOpenTimeoutId !== null
-        || autoOpenAttemptedId === id
-        || wasSeenThisSession()
-        || !Number.isFinite(delay)
-        || delay < 0) return;
-
-      autoOpenTimeoutId = window.setTimeout(() => {
-        autoOpenTimeoutId = null;
-        if (document.hidden) return;
-        autoOpenAttemptedId = id;
-        if (promotionState.state === "active") openPopup(null, true);
-      }, delay);
-    };
-
-    const publishStateChange = (previousState) => {
-      if (previousState === promotionState.state) return;
-      document.dispatchEvent(new CustomEvent("mt:promotion-statechange", {
-        detail: { previousState, state: promotionState.state },
-      }));
-    };
-
-    const scheduleBoundary = () => {
-      clearBoundaryTimer();
-      const delay = promotionState.state === "upcoming"
-        ? promotionState.millisecondsUntilStart
-        : promotionState.millisecondsUntilEnd;
-      if (!Number.isFinite(delay) || delay <= 0) return;
-      boundaryTimeoutId = window.setTimeout(() => {
-        boundaryTimeoutId = null;
-        reconcilePromotionState();
-      }, Math.min(delay, MAX_TIMEOUT_DELAY));
-    };
-
-    const updateCountdown = () => {
-      const current = getPromotionState(promotion);
-      if (current.state !== "active") {
-        reconcilePromotionState();
-        return;
-      }
-      promotionState = current;
-      renderRemainingTime(current.remainingMilliseconds);
-    };
-
-    const startInterval = () => {
-      if (intervalId !== null) return;
-      intervalId = window.setInterval(updateCountdown, SECOND);
-    };
-
-    const showActivePromotion = () => {
-      isActive = true;
-      root.dataset.promotionActive = "true";
-      panel.hidden = false;
-      flag.hidden = false;
-      dialog.hidden = false;
-      if (!dialog.open) dialog.inert = false;
-      dialog.removeAttribute("aria-hidden");
-      countdowns.forEach((countdown) => {
-        countdown.setAttribute("datetime", textValue(promotion.endsAt));
-      });
-      renderRemainingTime(promotionState.remainingMilliseconds);
-      startInterval();
-      scheduleBoundary();
-      scheduleAutomaticOpen();
-    };
-
-    const hidePromotion = (announceExpiration = false) => {
-      const wasActive = isActive;
-      isActive = false;
-      clearIntervalTimer();
-      clearBoundaryTimer();
-      clearAutoOpenTimer();
-      if (dialog.open) closePopup(true, false);
-      clearDialogTimers();
-      panel.hidden = true;
-      flag.hidden = true;
-      dialog.hidden = true;
-      dialog.inert = true;
-      dialog.setAttribute("aria-hidden", "true");
-      root.removeAttribute("data-promotion-active");
-      removePromotionBadges();
-      clearCountdowns();
-
-      if (status && announceExpiration && wasActive) {
-        status.textContent = textValue(promotion.expirationMessage);
-      }
-    };
-
-    function reconcilePromotionState() {
-      const previousState = promotionState.state;
-      promotionState = getPromotionState(promotion);
-
-      if (promotionState.state === "active") {
-        if (status && previousState !== "upcoming") status.textContent = "";
-        showActivePromotion();
-        if (status && previousState === "upcoming") {
-          status.textContent = textValue(promotion.activationMessage);
-        }
-      } else {
-        hidePromotion(promotionState.state === "expired");
-        if (promotionState.state === "upcoming") scheduleBoundary();
-      }
-
-      publishStateChange(previousState);
-    }
-
-    const update = (siteConfig) => {
-      const nextPromotion = siteConfig.promotion && typeof siteConfig.promotion === "object"
-        ? siteConfig.promotion
-        : {};
-      const previousId = textValue(promotion.id);
-      promotion = nextPromotion;
-      const locale = textValue(siteConfig.locale || siteConfig.language || "en");
-      const discountPercent = Number(promotion.discountPercent);
-
-      try {
-        numberFormatter = new Intl.NumberFormat(locale, {
-          minimumIntegerDigits: 2,
-          useGrouping: false,
-        });
-      } catch {
-        numberFormatter = new Intl.NumberFormat("en", {
-          minimumIntegerDigits: 2,
-          useGrouping: false,
-        });
-      }
-
-      discounts.forEach((element) => {
-        element.textContent = Number.isFinite(discountPercent) ? `${discountPercent}%` : "";
-      });
-      dialogClose.setAttribute("aria-label", textValue(promotion.closeLabel));
-      flag.setAttribute("aria-label", textValue(promotion.floatingOpenLabel));
-
-      if (previousId && previousId !== textValue(promotion.id)) {
-        autoOpenAttemptedId = "";
-        clearAutoOpenTimer();
-        if (dialog.open) closePopup(true, false);
-      }
-
-      reconcilePromotionState();
-    };
-
-    flag.addEventListener("click", () => openPopup(flag, false));
-    dialogClose.addEventListener("click", () => closePopup());
-    dialogCta.addEventListener("click", () => closePopup(true, false));
-    dialog.addEventListener("cancel", (event) => {
-      event.preventDefault();
-      closePopup();
-    });
-    dialog.addEventListener("keydown", (event) => {
-      if (event.key !== "Tab") return;
-      const focusable = [...dialog.querySelectorAll(focusableSelector)]
-        .filter((element) => element instanceof HTMLElement && !element.hidden && !element.inert);
-      if (!focusable.length) return;
-      const first = focusable[0];
-      const last = focusable[focusable.length - 1];
-      if (event.shiftKey && document.activeElement === first) {
-        event.preventDefault();
-        last.focus();
-      } else if (!event.shiftKey && document.activeElement === last) {
-        event.preventDefault();
-        first.focus();
-      } else if (!focusable.includes(document.activeElement)) {
-        event.preventDefault();
-        first.focus();
-      }
-    });
-    dialog.addEventListener("click", (event) => {
-      if (event.target !== dialog) return;
-      const bounds = dialog.getBoundingClientRect();
-      const inside = event.clientX >= bounds.left
-        && event.clientX <= bounds.right
-        && event.clientY >= bounds.top
-        && event.clientY <= bounds.bottom;
-      if (!inside) closePopup();
-    });
-    dialog.addEventListener("close", () => {
-      clearDialogTimers();
-      dialog.classList.remove("is-visible", "is-closing");
-      document.body.classList.remove("promotion-dialog-open");
-      unlockPageScroll("promotion-dialog");
-      dialog.hidden = !isActive;
-      dialog.inert = !isActive;
-      if (isActive) dialog.removeAttribute("aria-hidden");
-      else dialog.setAttribute("aria-hidden", "true");
-      if (restoreFocusAfterClose && focusReturnTarget && focusReturnTarget.isConnected && !focusReturnTarget.hidden) {
-        focusReturnTarget.focus({ preventScroll: true });
-      }
-      focusReturnTarget = null;
-      restoreFocusAfterClose = true;
-    });
-
-    const reconcileWhenAvailable = () => {
-      if (!document.hidden) reconcilePromotionState();
-    };
-    const closeForCourseNavigation = () => {
-      if (!dialog.open) return;
-      const params = new URLSearchParams(window.location.hash.replace(/^#/, ""));
-      if (params.has(COURSE_HASH_KEY)) closePopup(true, false);
-    };
-
-    document.addEventListener("visibilitychange", reconcileWhenAvailable);
-    window.addEventListener("pageshow", reconcileWhenAvailable);
-    window.addEventListener("focus", reconcileWhenAvailable);
-    window.addEventListener("hashchange", closeForCourseNavigation);
-    window.addEventListener("popstate", closeForCourseNavigation);
-
-    update(initialConfig);
-    return { update, getState: () => ({ ...promotionState }) };
-  };
-
   const initInstructorStats = () => {
     const stats = document.querySelector(".instructor-stats");
-    const values = stats ? [...stats.querySelectorAll(".instructor-stat > strong")] : [];
+    const values = stats ? [...stats.querySelectorAll("strong[data-count-up]")] : [];
     if (!stats || !values.length) return;
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     let hasAnimated = false;
@@ -1096,11 +596,15 @@
       if (imageSource) {
         const imageElement = document.createElement("img");
         imageElement.className = "course-card__image";
+        imageElement.loading = "lazy";
+        if (/\/courses\/[\w-]+\.webp$/.test(imageSource)) {
+          imageElement.sizes = "min(90vw, 360px)";
+          imageElement.srcset = imageSource.replace(".webp", "-400.webp") + " 400w, " + imageSource + " 1200w";
+        }
         imageElement.src = imageSource;
         imageElement.alt = image.alt || copy("courseCover", { title });
         imageElement.width = image.width;
         imageElement.height = image.height;
-        imageElement.loading = "lazy";
         imageElement.decoding = "async";
         media.append(imageElement);
       }
@@ -1498,19 +1002,33 @@
       requestClose();
     });
     dialog.addEventListener("keydown", (event) => {
-      if (event.key !== "Escape") return;
-      event.preventDefault();
-      requestClose();
+      if (event.key === "Tab") {
+        const controls = [...dialog.querySelectorAll("button:not(:disabled), a[href]")].filter(el => el.getClientRects().length);
+        const direction = event.shiftKey ? -1 : 1;
+        const index = controls.indexOf(document.activeElement);
+        if (controls.length) {
+          event.preventDefault();
+          controls[(index + direction + controls.length) % controls.length].focus();
+        }
+      } else if (event.key === "Escape") {
+        event.preventDefault();
+        requestClose();
+      }
     });
     dialog.addEventListener("close", () => {
       const wasClosingFromUrl = closingFromUrl;
       closingFromUrl = false;
+      const previousSlug = activeSlug;
       activeSlug = "";
       dialog.inert = false;
       dialog.classList.remove("is-visible", "is-closing");
       document.body.classList.remove("dialog-open");
       unlockPageScroll("course-dialog");
-      if (lastTrigger && lastTrigger.isConnected) lastTrigger.focus();
+      if (lastTrigger) {
+        const replacement = [...document.querySelectorAll("[data-course]")].find(card => card.dataset.course === previousSlug);
+        const target = lastTrigger.isConnected ? lastTrigger : replacement?.querySelector(".course-card__details");
+        (target || document.querySelector("#course-search"))?.focus();
+      }
       if (!wasClosingFromUrl && readCourseSlugFromHash()) clearCourseFromUrl();
     });
 
@@ -1531,7 +1049,11 @@
     const refresh = () => {
       closeButton.setAttribute("aria-label", copy("closeDialog"));
       const course = courseMap.get(readCourseSlugFromHash());
-      if (dialog.open && course) renderCourse(course);
+      if (dialog.open && course) {
+        const previousScroll = dialog.scrollTop;
+        renderCourse(course);
+        dialog.scrollTop = previousScroll;
+      }
     };
 
     return { open, refresh };
@@ -1655,7 +1177,7 @@
       updateClearButton();
     };
 
-    const render = () => {
+    const render = (animate = true) => {
       const normalizedQuery = normalizeSearchText(query);
       const tokens = normalizedQuery.split(/\s+/).filter(Boolean);
       pendingMatches = indexedCourses.filter(({ course, searchText }) => {
@@ -1664,7 +1186,7 @@
         return matchesCategory && matchesSearch;
       });
 
-      const canAnimateReplacement = !reducedMotion.matches && grid.childElementCount > 0 && !grid.hidden;
+      const canAnimateReplacement = animate && !reducedMotion.matches && grid.childElementCount > 0 && !grid.hidden;
       if (!canAnimateReplacement) {
         if (renderTimer) window.clearTimeout(renderTimer);
         renderTimer = 0;
@@ -1789,11 +1311,10 @@
         }
       });
       activeCategory = previousCategoryIndex >= 0 ? (categories[previousCategoryIndex] || "") : "";
-      query = "";
-      if (searchInput instanceof HTMLInputElement) searchInput.value = "";
       applyCatalogCopy();
       renderControls();
-      render();
+      // Finish locale changes before the shared controller repositions the current paragraph.
+      render(false);
     };
 
     if (searchInput instanceof HTMLInputElement) {
@@ -2114,376 +1635,6 @@
     });
   };
 
-  const initReviewsCarousel = (initialConfig) => {
-    const track = document.querySelector("[data-reviews-track]");
-    const previousButton = document.querySelector("[data-reviews-previous]");
-    const nextButton = document.querySelector("[data-reviews-next]");
-    const status = document.querySelector("[data-reviews-status]");
-    const controls = previousButton && previousButton.closest(".reviews-controls");
-    const lightbox = document.querySelector("#review-lightbox");
-    const lightboxClose = document.querySelector("#review-lightbox-close");
-    const lightboxImage = document.querySelector("#review-lightbox-image");
-    const lightboxError = document.querySelector("#review-lightbox-error");
-    const lightboxTitle = document.querySelector("#review-lightbox-title");
-    if (!track || !(previousButton instanceof HTMLButtonElement) || !(nextButton instanceof HTMLButtonElement)) {
-      return { update: () => {} };
-    }
-
-    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    let config = initialConfig;
-    let images = [];
-    let pageSize = 1;
-    let pageIndex = 0;
-    let animationTimer = 0;
-    let leaveTimer = 0;
-    let isTransitioning = false;
-    let queuedDirection = 0;
-    let lightboxCloseTimer = 0;
-    let activeLightboxIndex = -1;
-    let lightboxTrigger = null;
-    let touchStart = null;
-    let suppressOpenUntil = 0;
-
-    const getPageSize = () => {
-      if (window.matchMedia("(min-width: 56rem)").matches) return 3;
-      if (window.matchMedia("(min-width: 42rem)").matches) return 2;
-      return 1;
-    };
-
-    const localizedLabel = (key, fallback) => textValue(
-      getByPath(config, `reviewsSection.${key}`)
-    ) || fallback;
-
-    const isRtl = () => textValue(config.direction || config.dir).toLowerCase() === "rtl";
-    const isArabic = () => textValue(config.locale).toLowerCase().startsWith("ar");
-    const fallbackLabel = (arabic, english) => isArabic() ? arabic : english;
-
-    const fullSourceFor = (imageData) => safeMediaSource(
-      typeof imageData === "string" ? imageData : imageData && imageData.src
-    );
-
-    const thumbnailSourceFor = (imageData) => {
-      const configured = imageData && typeof imageData === "object"
-        ? safeMediaSource(imageData.thumbnail || imageData.thumbnailSrc || imageData.preview)
-        : "";
-      if (configured) return configured;
-      const fullSource = fullSourceFor(imageData);
-      return safeMediaSource(fullSource.replace(
-        /\/reviews\/([^/?#]+)\.png(?=([?#]|$))/i,
-        "/reviews/thumbs/$1.jpg"
-      ));
-    };
-
-    const reviewAlt = (imageIndex) => `${localizedLabel("imageAltPrefix", "Student review image")} ${imageIndex + 1}`;
-
-    const updateLightboxCopy = () => {
-      if (!(lightboxClose instanceof HTMLButtonElement)) return;
-      lightboxClose.setAttribute("aria-label", fallbackLabel("إغلاق صورة التقييم", "Close enlarged review"));
-      if (lightboxError) {
-        lightboxError.textContent = fallbackLabel("تعذر تحميل صورة التقييم.", "The review image could not be loaded.");
-      }
-      if (activeLightboxIndex >= 0 && lightboxTitle) {
-        lightboxTitle.textContent = fallbackLabel(
-          `صورة تقييم مكبرة رقم ${activeLightboxIndex + 1}`,
-          `Enlarged review image ${activeLightboxIndex + 1}`
-        );
-      }
-      if (activeLightboxIndex >= 0 && lightboxImage instanceof HTMLImageElement) {
-        lightboxImage.alt = reviewAlt(activeLightboxIndex);
-      }
-    };
-
-    const canUseLightbox = lightbox instanceof HTMLDialogElement
-      && lightboxClose instanceof HTMLButtonElement
-      && lightboxImage instanceof HTMLImageElement
-      && lightboxError instanceof HTMLElement;
-
-    const finishLightboxClose = () => {
-      lightboxCloseTimer = 0;
-      if (!canUseLightbox || !lightbox.open) return;
-      if (typeof lightbox.close === "function") lightbox.close();
-      else {
-        lightbox.removeAttribute("open");
-        lightbox.dispatchEvent(new Event("close"));
-      }
-    };
-
-    const closeLightbox = (immediate = reducedMotion.matches) => {
-      if (!canUseLightbox || !lightbox.open) return;
-      lightbox.inert = true;
-      lightbox.classList.remove("is-visible");
-      lightbox.classList.add("is-closing");
-      if (lightboxCloseTimer) window.clearTimeout(lightboxCloseTimer);
-      if (immediate) finishLightboxClose();
-      else lightboxCloseTimer = window.setTimeout(finishLightboxClose, motionDuration());
-    };
-
-    const openLightbox = (imageIndex, trigger) => {
-      if (!canUseLightbox || !images[imageIndex]) return;
-      const source = fullSourceFor(images[imageIndex]);
-      if (!source) return;
-      if (lightboxCloseTimer) window.clearTimeout(lightboxCloseTimer);
-      lightboxCloseTimer = 0;
-      activeLightboxIndex = imageIndex;
-      lightboxTrigger = trigger instanceof HTMLElement ? trigger : null;
-      lightboxImage.hidden = false;
-      lightboxError.hidden = true;
-      lightboxImage.alt = reviewAlt(imageIndex);
-      lightboxImage.src = source;
-      updateLightboxCopy();
-      if (!lightbox.open) {
-        try {
-          lightbox.showModal();
-        } catch {
-          lightbox.setAttribute("open", "");
-        }
-      }
-      lightbox.inert = false;
-      lightbox.classList.remove("is-closing");
-      document.body.classList.add("review-lightbox-open");
-      lockPageScroll("review-lightbox");
-      void lightbox.offsetHeight;
-      window.requestAnimationFrame(() => {
-        lightbox.classList.add("is-visible");
-        lightboxClose.focus();
-      });
-    };
-
-    if (canUseLightbox) {
-      lightboxImage.addEventListener("load", () => {
-        lightboxImage.hidden = false;
-        lightboxError.hidden = true;
-      });
-      lightboxImage.addEventListener("error", () => {
-        lightboxImage.hidden = true;
-        lightboxError.hidden = false;
-      });
-      lightboxClose.addEventListener("click", () => closeLightbox());
-      lightbox.addEventListener("cancel", (event) => {
-        event.preventDefault();
-        closeLightbox();
-      });
-      lightbox.addEventListener("keydown", (event) => {
-        if (event.key === "Escape") {
-          event.preventDefault();
-          closeLightbox();
-          return;
-        }
-        if (event.key === "Tab") {
-          event.preventDefault();
-          lightboxClose.focus();
-        }
-      });
-      lightbox.addEventListener("click", (event) => {
-        if (event.target === lightbox) closeLightbox();
-      });
-      lightbox.addEventListener("close", () => {
-        lightbox.inert = false;
-        lightbox.classList.remove("is-visible", "is-closing");
-        document.body.classList.remove("review-lightbox-open");
-        unlockPageScroll("review-lightbox");
-        lightboxImage.removeAttribute("src");
-        const fallbackTrigger = track.querySelector(`[data-review-index="${activeLightboxIndex}"]`);
-        const restoreTarget = lightboxTrigger && lightboxTrigger.isConnected ? lightboxTrigger : fallbackTrigger;
-        if (restoreTarget instanceof HTMLElement) restoreTarget.focus();
-        activeLightboxIndex = -1;
-        lightboxTrigger = null;
-      });
-    }
-
-    const render = (navigationDirection = 0) => {
-      const totalPages = Math.max(1, Math.ceil(images.length / pageSize));
-      pageIndex = Math.min(Math.max(0, pageIndex), totalPages - 1);
-      const startIndex = pageIndex * pageSize;
-      const visibleImages = Array.from(
-        { length: Math.min(pageSize, images.length) },
-        (_, offset) => {
-          const imageIndex = (startIndex + offset) % images.length;
-          return { imageData: images[imageIndex], imageIndex };
-        }
-      );
-      const fragment = document.createDocumentFragment();
-      const altPrefix = localizedLabel("imageAltPrefix", "Student review image");
-      const enlargeLabel = fallbackLabel("تكبير", "Enlarge");
-      const loadError = fallbackLabel("تعذر تحميل معاينة التقييم. يمكنك محاولة فتح الصورة المكبرة.", "The review preview could not be loaded. You can still try the enlarged image.");
-
-      visibleImages.forEach(({ imageData, imageIndex }) => {
-        const fullSource = fullSourceFor(imageData);
-        const thumbnailSource = thumbnailSourceFor(imageData);
-        if (!fullSource || !thumbnailSource) return;
-
-        const slide = createElement("figure", "review-slide");
-        const openButton = createElement("button", "review-slide__open");
-        openButton.type = "button";
-        openButton.dataset.reviewIndex = String(imageIndex);
-        openButton.setAttribute("aria-label", fallbackLabel(
-          `تكبير صورة التقييم رقم ${imageIndex + 1}`,
-          `Enlarge review image ${imageIndex + 1}`
-        ));
-        const image = createElement("img", "review-slide__image");
-        image.src = thumbnailSource;
-        image.alt = `${altPrefix} ${imageIndex + 1}`;
-        image.loading = "lazy";
-        image.decoding = "async";
-        if (imageData && typeof imageData === "object") {
-          const width = Number(imageData.width);
-          const height = Number(imageData.height);
-          if (Number.isFinite(width) && width > 0) image.width = Math.round(width);
-          if (Number.isFinite(height) && height > 0) image.height = Math.round(height);
-        }
-        const error = createElement("p", "review-slide__error", loadError);
-        error.hidden = true;
-        const zoom = createElement("span", "review-slide__zoom");
-        const zoomIcon = createElement("span", "review-slide__zoom-icon", "⛶");
-        zoomIcon.setAttribute("aria-hidden", "true");
-        zoom.append(zoomIcon, createElement("span", "review-slide__zoom-label", enlargeLabel));
-        image.addEventListener("error", () => {
-          image.hidden = true;
-          error.hidden = false;
-          slide.classList.add("has-error");
-        });
-        openButton.addEventListener("click", () => {
-          if (performance.now() < suppressOpenUntil) return;
-          openLightbox(imageIndex, openButton);
-        });
-        openButton.append(image, error, zoom);
-        slide.append(openButton);
-        fragment.append(slide);
-      });
-
-      track.replaceChildren(fragment);
-      track.hidden = track.childElementCount === 0;
-      if (controls) controls.hidden = images.length <= pageSize;
-
-      previousButton.textContent = isRtl() ? "→" : "←";
-      nextButton.textContent = isRtl() ? "←" : "→";
-      previousButton.setAttribute("aria-label", localizedLabel("previousLabel", "Previous reviews"));
-      nextButton.setAttribute("aria-label", localizedLabel("nextLabel", "Next reviews"));
-
-      if (status) {
-        status.textContent = localizedLabel("pageTemplate", "{current} / {total}")
-          .replaceAll("{current}", String(pageIndex + 1))
-          .replaceAll("{total}", String(totalPages));
-        status.setAttribute("dir", "ltr");
-        status.setAttribute("aria-label", fallbackLabel(
-          `الصفحة ${pageIndex + 1} من ${totalPages}`,
-          `Page ${pageIndex + 1} of ${totalPages}`
-        ));
-      }
-
-      if (animationTimer) window.clearTimeout(animationTimer);
-      track.classList.remove("is-entering", "is-leaving");
-      if (navigationDirection && !reducedMotion.matches) {
-        const physicalDirection = navigationDirection * (isRtl() ? -1 : 1);
-        track.style.setProperty("--review-enter-x", `${physicalDirection * 0.8}rem`);
-        void track.offsetHeight;
-        track.classList.add("is-entering");
-        animationTimer = window.setTimeout(() => {
-          track.classList.remove("is-entering");
-          animationTimer = 0;
-          isTransitioning = false;
-          track.removeAttribute("aria-busy");
-          if (queuedDirection) {
-            const nextDirection = queuedDirection;
-            queuedDirection = 0;
-            navigate(nextDirection);
-          }
-        }, motionDuration() + 16);
-      }
-    };
-
-    const clearReviewTransition = () => {
-      if (animationTimer) window.clearTimeout(animationTimer);
-      if (leaveTimer) window.clearTimeout(leaveTimer);
-      animationTimer = 0;
-      leaveTimer = 0;
-      isTransitioning = false;
-      queuedDirection = 0;
-      track.classList.remove("is-entering", "is-leaving");
-      track.removeAttribute("aria-busy");
-    };
-
-    const update = (nextConfig) => {
-      clearReviewTransition();
-      const firstVisibleIndex = pageIndex * pageSize;
-      config = nextConfig || config;
-      const gallery = config.reviewsGallery && typeof config.reviewsGallery === "object"
-        ? config.reviewsGallery
-        : {};
-      images = Array.isArray(gallery.images) ? gallery.images : [];
-      pageSize = getPageSize();
-      pageIndex = Math.floor(firstVisibleIndex / pageSize);
-      render();
-      updateLightboxCopy();
-    };
-
-    const navigate = (direction) => {
-      const totalPages = Math.max(1, Math.ceil(images.length / pageSize));
-      if (totalPages <= 1) return;
-      if (reducedMotion.matches) {
-        pageIndex = (pageIndex + direction + totalPages) % totalPages;
-        render();
-        return;
-      }
-      if (isTransitioning) {
-        queuedDirection = Math.max(-totalPages, Math.min(totalPages, queuedDirection + direction));
-        return;
-      }
-
-      isTransitioning = true;
-      track.setAttribute("aria-busy", "true");
-      const visualDirection = Math.sign(direction) || 1;
-      const physicalDirection = visualDirection * (isRtl() ? -1 : 1);
-      track.style.setProperty("--review-exit-x", `${physicalDirection * -0.8}rem`);
-      track.classList.add("is-leaving");
-      leaveTimer = window.setTimeout(() => {
-        leaveTimer = 0;
-        pageIndex = (pageIndex + direction + totalPages) % totalPages;
-        render(visualDirection);
-      }, motionDuration('micro') + 16);
-    };
-
-    previousButton.addEventListener("click", () => navigate(-1));
-    nextButton.addEventListener("click", () => navigate(1));
-
-    track.addEventListener("touchstart", (event) => {
-      const touch = event.changedTouches[0];
-      touchStart = touch ? { x: touch.clientX, y: touch.clientY } : null;
-    }, { passive: true });
-
-    track.addEventListener("touchend", (event) => {
-      if (!touchStart) return;
-      const touch = event.changedTouches[0];
-      if (!touch) return;
-      const deltaX = touch.clientX - touchStart.x;
-      const deltaY = touch.clientY - touchStart.y;
-      touchStart = null;
-      if (Math.abs(deltaX) < 45 || Math.abs(deltaX) <= Math.abs(deltaY)) return;
-      suppressOpenUntil = performance.now() + 450;
-      const direction = isRtl() ? (deltaX > 0 ? 1 : -1) : (deltaX < 0 ? 1 : -1);
-      navigate(direction);
-    }, { passive: true });
-
-    let resizeScheduled = false;
-    window.addEventListener("resize", () => {
-      if (resizeScheduled) return;
-      resizeScheduled = true;
-      window.requestAnimationFrame(() => {
-        resizeScheduled = false;
-        const nextPageSize = getPageSize();
-        if (nextPageSize === pageSize) return;
-        clearReviewTransition();
-        const firstVisibleIndex = pageIndex * pageSize;
-        pageSize = nextPageSize;
-        pageIndex = Math.floor(firstVisibleIndex / pageSize);
-        render();
-      });
-    }, { passive: true });
-
-    update(initialConfig);
-    return { update };
-  };
-
   const init = () => {
     if (document.documentElement.dataset.mtAcademyAppReady === "true") return;
     document.documentElement.dataset.mtAcademyAppReady = "true";
@@ -2511,7 +1662,6 @@
     let languageController = { update: () => {} };
     let reviewsController = { update: () => {} };
     let promotionController = { update: () => {} };
-    const isErrorPage = document.body.dataset.page === "404";
 
     document.addEventListener("mt:promotion-statechange", (event) => {
       if (!event.detail || event.detail.state !== "active") return;
@@ -2529,20 +1679,18 @@
 
     const renderLocale = (initialRender = false) => {
       applySiteConfiguration(siteConfig);
-      renderLearningPaths(currentLocale);
-      renderKidsOffering(currentLocale);
+      renderKidsOffering(currentLocale, window.MTAcademyPaths.kids);
       applyAccessibleLabels(siteConfig);
       languageController.update(currentLocale, siteConfig);
-      if (isErrorPage) return;
 
-      renderHeroTopics(siteConfig);
+
       if (initialRender) {
-        promotionController = initPromotion(siteConfig);
+        promotionController = window.MTAcademyPromotion.init(siteConfig);
         mobileController = initMobileNavigation(siteConfig);
         dialogController = initCourseDialog(courses, siteConfig, copy);
         catalogController = initCatalog(courses, siteConfig, copy, dialogController.open);
         initInstructorDetails();
-        reviewsController = initReviewsCarousel(siteConfig);
+        reviewsController = window.MTAcademyReviews.init(siteConfig);
       } else {
         promotionController.update(siteConfig);
         mobileController.update(siteConfig);
@@ -2569,14 +1717,12 @@
     languageController = initLanguageSwitching(supportedLocales, selectLocale);
     renderLocale(true);
 
-    if (!isErrorPage) {
-      motionController = initMotionSystem();
-      initHeaderMotion();
-      initInstructorStats();
-      initPathNavigation();
-      initActiveNavigation();
-      initTopLinks();
-    }
+    motionController = initMotionSystem();
+    initHeaderMotion();
+    initInstructorStats();
+    initPathNavigation();
+    initActiveNavigation();
+    initTopLinks();
   };
 
   onReady(init);

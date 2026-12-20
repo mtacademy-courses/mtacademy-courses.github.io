@@ -647,7 +647,7 @@
       hero: { eyebrow: 'MT ACADEMY / BACKEND DEVELOPMENT', title: pick(['Backend Development Diploma', 'دبلومة تطوير Backend']), audience: pick(['For complete beginners, from zero', 'للمبتدئين من الصفر']), description: pick(['From your first Java program to a backend you can build, test, deploy and explain. Learn through practice with Mohamed Tamer, your trainer and mentor.', 'من أول برنامج Java إلى Backend تقدر تبنيه وتختبره وتنشره وتشرح قراراته. تعلّم بالتطبيق مع محمد تامر، المدرّب والموجّه خلال الدبلومة.']), summary: facts, announcement: start, detailsLabel: pick(['Explore the curriculum', 'اكتشف المنهج']), contactLabel: pick(['Start your application', 'ابدأ التقديم']), returnLabel: pick(['Explore all learning paths','اكتشف كل مسارات التعلّم']) },
       registrationNote: pick(['Sending information is an application only. Booking requires completed information, agreement to the terms, the required payment, and confirmation from the academy.', 'إرسال البيانات طلب تقديم فقط. تأكيد الحجز يحتاج استكمال البيانات والموافقة على الشروط وسداد المبلغ المطلوب واستلام تأكيد من الأكاديمية.']),
       inquiryMessage: pick(['Hello, I would like to apply for the Backend Development Diploma with Java & Spring Boot. Please help me begin the application process and clarify the scheduling status and payment steps.', 'مرحبًا، أرغب في التقديم لدبلومة Backend باستخدام Java وSpring Boot. أرجو مساعدتي في بدء التقديم وتوضيح حالة المواعيد وخطوات الدفع.']),
-      sectionNav: { label: pick(['Diploma sections','أقسام الدبلومة']), items: (ar ? ['نظرة عامة','المنهج','المشاريع','تجربة التعلّم','الأسعار','خطوات التقديم','شروط الحجز','الأسئلة'] : ['Overview','Curriculum','Projects','Learning experience','Pricing','How to apply','Booking terms','FAQs']).map((label,i)=>({label,href:['#study-plan','#curriculum','#projects','#experience','#pricing','#apply','#booking-terms','#faq'][i]})) },
+      sectionNav: { pdf: pick(['PDF guides','ملفات PDF']), label: pick(['Diploma sections','أقسام الدبلومة']), items: (ar ? ['نظرة عامة','المنهج','المشاريع','تجربة التعلّم','الأسعار','خطوات التقديم','شروط الحجز','الأسئلة'] : ['Overview','Curriculum','Projects','Learning experience','Pricing','How to apply','Booking terms','FAQs']).map((label,i)=>({label,href:['#study-plan','#curriculum','#projects','#experience','#pricing','#apply','#booking-terms','#faq'][i]})) },
       overview: { title: pick(['A clear commitment. A practical path.', 'خطة واضحة. وتطبيق في كل خطوة.']), description: pick(['Live teaching in Arabic, using standard English technical terminology. Time in sessions and practice between sessions are separate commitments.', 'الشرح المباشر بالعربية مع استخدام المصطلحات التقنية الإنجليزية المتعارف عليها. وقت الجلسات والممارسة المستقلة التزامان منفصلان.']), metrics: [
         {value: months, label: ar ? `${plan.studyWeeks} أسبوعًا تدريبيًا` : `${plan.studyWeeks} training weeks`},
         {value: ar ? `${plan.totalSessions} جلسة` : `${plan.totalSessions} live sessions`, label: ar ? `${plan.sessionsPerWeek} جلسات أسبوعيًا` : `${plan.sessionsPerWeek} sessions each week`},
@@ -847,8 +847,8 @@
     "mentor": {
       "eyebrow": "المدرّب والموجّه",
       "name": "بشمهندس محمد تامر",
-      "role": "معاك في الشرح والمتابعة طول الدبلومة.",
-      "description": "محمد تامر هيكون المدرّب والموجّه خلال الدبلومة: يوجّهك، يساعدك ترتّب خطواتك، ويتابع مستواك وتقدّمك في الدراسة والتطبيق.",
+      "role": "مهندس برمجيات واستشاري وموجّه في هندسة البرمجيات",
+      "description": "محمد تامر هو المدرّب والموجّه بتاعك طول الدبلومة. هيساعدك ترتّب خطوات المذاكرة ويتابع تقدّمك في التطبيق العملي.",
       "title": "الدبلومة جديدة، لكن الخبرة اللي مبنية عليها مش جديدة.",
       "attribution": "الأرقام دي عن خبرة محمد تامر السابقة في التدريس والتوجيه والمتابعة، مش أعداد طلاب أو نتائج للدبلومة الجديدة.",
       "evidence": "تقدر ترجع للتجارب والتقييمات الحقيقية الموجودة عن كورسات Udemy وتشوف بنفسك طريقة الشرح.",
@@ -882,8 +882,8 @@
     "mentor": {
       "eyebrow": "Your instructor and mentor",
       "name": "Engineer Mohamed Tamer",
-      "role": "Teaching and guidance throughout the diploma.",
-      "description": "Mohamed Tamer will be both your instructor and mentor: guiding you, helping organize your learning steps and following your progress in study and practice.",
+      "role": "Software engineer, consultant and technical mentor",
+      "description": "Mohamed will teach and mentor you throughout the diploma. He’ll help you plan your study sessions and follow your progress as you put each topic into practice.",
       "title": "A new diploma, built on established experience.",
       "attribution": "These figures describe Mohamed Tamer’s prior teaching and mentorship experience. They are not student counts or results for this new diploma.",
       "evidence": "Explore real reviews of the existing Udemy courses to see learners’ experiences with the teaching.",
@@ -918,7 +918,9 @@
     const ar = locale === 'ar';
     Object.assign(translations[locale], supportingCopy[locale]);
     const mentor = translations[locale].mentor;
-    mentor.experience = ar ? `خبرة أكتر من ${experience.professionalYearsOver} سنين في المجال.` : `More than ${experience.professionalYearsOver} years of professional experience.`;
+    mentor.experience = ar
+      ? `عنده أكتر من ${experience.professionalYearsOver} سنين خبرة في تطوير البرمجيات، منها ${experience.elsewedyYears} سنين مهندس برمجيات في السويدي إليكتريك.`
+      : `He has more than ${experience.professionalYearsOver} years of software development experience, including ${experience.elsewedyYears} years as a software engineer at Elsewedy Electric.`;
     mentor.stats = [
       {value: `${number(experience.udemyLearnersOver)}+`, label: ar ? 'متعلّم على Udemy' : 'Learners on Udemy'},
       {
@@ -926,8 +928,8 @@
         label: ar ? 'تقييمًا لكورسات Udemy' : 'Reviews of Udemy courses',
         href: site.instructorProfile.udemyRatingsUrl
       },
-      {value: `${number(experience.mentorshipTraineesOver)}+`, label: ar ? 'متدرّب في المنتورشيب' : 'Mentorship trainees'},
-      {value: `${number(experience.mentorshipCountriesOver)}+`, label: ar ? 'دولة في المنتورشيب' : 'Countries across mentorship experiences'}
+      {value: `${number(experience.mentorshipTraineesOver)}+`, label: ar ? 'مشارك في الإرشاد التقني' : 'Mentees'},
+      {value: `${number(experience.mentorshipCountriesOver)}+`, label: ar ? 'دولة وصل لها الإرشاد التقني' : 'Countries reached through mentorship'}
     ];
   }
   const path = '/backend-development-diploma/';

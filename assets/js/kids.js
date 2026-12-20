@@ -62,7 +62,9 @@
         loadState = "error";
         updateGalleryCopy();
       };
-      preload.src = config.sessions[activeIndex].image.src;
+      const source = core.safeMediaSource(config.sessions[activeIndex].image.src);
+      if (source) preload.src = source;
+      else preload.onerror();
     };
 
     document.querySelector(".kids-gallery").addEventListener("click", (event) => {

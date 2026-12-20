@@ -4,7 +4,10 @@
   const LOCALE_STORAGE_KEY = "mt-academy-locale";
   const LOCALE_HISTORY_KEY = "__mtAcademyLocale";
   const EXTERNAL_PROTOCOLS = new Set(["http:", "https:"]);
-  const LINK_PROTOCOLS = new Set(["http:", "https:", "mailto:", "tel:"]);
+  const APPROVED_ORIGINS = new Set([
+    "https://mtacademy-courses.github.io", "https://www.udemy.com", "https://wa.me",
+    "https://www.linkedin.com", "https://appinventor.mit.edu", "https://creativecommons.org"
+  ]);
   const scrollLockReasons = new Set();
   const lockPageScroll = (reason) => {
     if (!reason || scrollLockReasons.has(reason)) return;
@@ -143,35 +146,23 @@
   };
 
 
-  const safeMediaSource = (value) => {
-    const source = textValue(value);
-    if (!source) return "";
-
+  // The same policy runs in the browser and the static authoring checks.
+  const destination = (value, media, base) => {
+    const raw = textValue(value);
+    if (!raw || /[\\\u0000-\u001f\u007f]/.test(raw) || raw.startsWith("//")) return "";
     try {
-      const url = new URL(source, document.baseURI);
-      if (!EXTERNAL_PROTOCOLS.has(url.protocol)) return "";
-      return source;
+      const url = new URL(raw, base);
+      if (url.username || url.password || !EXTERNAL_PROTOCOLS.has(url.protocol)) return "";
+      const local = url.origin === new URL(base).origin;
+      if (media) return local && url.pathname.startsWith("/assets/images/") ? raw : "";
+      if (local) return raw;
+      return APPROVED_ORIGINS.has(url.origin) ? raw : "";
     } catch {
       return "";
     }
   };
-
-
-  const safeHref = (value) => {
-    const href = textValue(value);
-    if (!href) return "";
-
-    if (href.startsWith("#") && href.length > 1) return href;
-
-    try {
-      const url = new URL(href, document.baseURI);
-      if (!LINK_PROTOCOLS.has(url.protocol)) return "";
-      return href;
-    } catch {
-      return "";
-    }
-  };
-
+  const safeMediaSource = (value, base = document.baseURI) => destination(value, true, base);
+  const safeHref = (value, base = document.baseURI) => destination(value, false, base);
 
   const isExternalHttpLink = (href) => {
     try {
@@ -198,7 +189,12 @@
   const configureLink = (link, href) => {
     const safeLink = safeHref(href);
     const validatedHref = safeLink ? localizedSiteHref(safeLink) : "";
-    if (!validatedHref) return false;
+    if (!validatedHref) {
+      link.removeAttribute("href");
+      link.removeAttribute("target");
+      link.removeAttribute("rel");
+      return false;
+    }
 
     link.setAttribute("href", validatedHref);
     if (isExternalHttpLink(validatedHref)) {
@@ -283,7 +279,7 @@
   const technicalTextParts = (value, allTerms = false) => {
     const source = String(value);
     if (!/[\u0600-\u06ff]/.test(source)) return [{ text: source, technical: false }];
-    const terms = allTerms ? /[A-Za-z][A-Za-z0-9]*(?:[.+/#-][A-Za-z0-9]+)*(?:[ &/]+[A-Za-z0-9][A-Za-z0-9.+/#-]*)*/g : /\b(?:MT Academy|Spring Boot|Code Review|Live Coding|MIT App Inventor|Code\.org|Scratch 3|REST APIs|JavaScript|Backend|Python|Udemy|Java|HTML|CSS|AI)\b/g;
+    const terms = allTerms ? /[A-Za-z][A-Za-z0-9]*(?:[.+/#-][A-Za-z0-9]+)*(?:[ &/]+[A-Za-z0-9][A-Za-z0-9.+/#-]*)*/g : /\b(?:MT Software Solutions|Kids Coding Bootcamp|ITIL® v4|Giza Kotlin User Group|Oracle Cloud Infrastructure|MT Academy|Spring Boot|Code Review|Live Coding|MIT App Inventor|Code\.org|Scratch 3|REST APIs|JavaScript|Backend|Python|Udemy|Java|HTML|CSS|AI)\b/g;
     const parts = [];
     let position = 0;
     for (const match of source.matchAll(terms)) {
@@ -365,7 +361,7 @@
         return;
       }
 
-      element.src = source;
+      if (element.getAttribute("src") !== source) element.src = source;
       element.hidden = false;
     });
 
@@ -425,6 +421,7 @@
     document.querySelectorAll("a[href]").forEach((link) => {
       const href = safeHref(link.getAttribute("href"));
       if (href) link.setAttribute("href", localizedSiteHref(href));
+      else link.removeAttribute("href");
     });
   };
 
@@ -487,7 +484,19 @@
         event.preventDefault();
         const nextLocale = textValue(option.dataset.languageOption).toLowerCase();
         if (!localeCodes.includes(nextLocale)) return;
+        const atHeader = option.closest(".language-switcher--desktop");
+        // A long expanded biography can change height substantially between scripts.
+        const section = atHeader && [...document.querySelectorAll(
+          "main section[id], main article[id], .instructor-details[open] :is(summary, p, li, h3)"
+        )].filter(node => node.getBoundingClientRect().top <= 150 && node.getBoundingClientRect().bottom > 150).pop();
+        const offset = section?.getBoundingClientRect().top;
         onSelect(nextLocale);
+        if (section && window.scrollY > 0) {
+          window.scrollBy({top: section.getBoundingClientRect().top - offset, behavior:"instant"});
+        }
+        if (atHeader && !option.getClientRects().length) {
+          atHeader.querySelector('[aria-pressed="false"]')?.focus({preventScroll:true});
+        }
         if (option.closest(".language-switcher--mobile")) {
           document.dispatchEvent(new CustomEvent("mt:mobile-language-selected"));
         }
@@ -509,7 +518,7 @@
     });
 
     window.addEventListener("popstate", (event) => {
-      const requested = new URL(window.location.href).searchParams.get("lang");
+      const requested = new URL(window.location.href).searchParams.get("lang")?.toLowerCase();
       const saved = event.state && event.state[LOCALE_HISTORY_KEY];
       const fallback = textValue(window.MTAcademySite && window.MTAcademySite.defaultLocale) || "ar";
       const locale = localeCodes.includes(requested) ? requested : (localeCodes.includes(saved) ? saved : fallback);
@@ -522,6 +531,10 @@
         const active = textValue(option.dataset.languageOption).toLowerCase() === locale;
         option.setAttribute("aria-pressed", String(active));
         option.classList.toggle("is-active", active);
+      });
+      toggles.forEach(button => {
+        button.lang = locale === 'ar' ? 'en' : 'ar';
+        button.textContent = locale === 'ar' ? 'English' : 'العربية';
       });
       const switcherLabel = textValue(siteConfig.interface && siteConfig.interface.languageSwitcherLabel)
         || textValue(siteConfig.errorPage && siteConfig.errorPage.languageSwitcherLabel);
@@ -733,14 +746,12 @@
   const initHeaderMotion = () => {
     const header = document.querySelector(".site-header");
     if (!header) return;
-    const hero = document.querySelector('.hero');
     let frame = 0;
 
     const update = () => {
       frame = 0;
       header.classList.toggle("is-scrolled", window.scrollY > 16);
       document.documentElement.style.setProperty('--header-height', `${header.getBoundingClientRect().height}px`);
-      document.body.classList.toggle('hero-in-view', Boolean(hero && hero.getBoundingClientRect().bottom > header.getBoundingClientRect().bottom));
     };
 
     const scheduleUpdate = () => {
@@ -750,7 +761,7 @@
 
     window.addEventListener("scroll", scheduleUpdate, { passive: true });
     window.addEventListener('resize', scheduleUpdate, { passive: true });
-    if ('ResizeObserver' in window) new ResizeObserver(scheduleUpdate).observe(header);
+    if (typeof window.ResizeObserver === 'function') new ResizeObserver(scheduleUpdate).observe(header);
     update();
   };
 
@@ -771,7 +782,7 @@
       if (observer) observer.unobserve(element);
     };
 
-    if (!reducedMotion.matches && "IntersectionObserver" in window) {
+    if (!reducedMotion.matches && typeof window.IntersectionObserver === "function") {
       observer = new IntersectionObserver((entries) => {
         entries.forEach((entry) => {
           if (entry.isIntersecting) reveal(entry.target);
@@ -805,7 +816,7 @@
 
     const refresh = () => {
       observeElements(document.querySelectorAll(
-        '.hero__content, .learning-paths__heading, .learning-path, .section-heading, .instructor-visual, .instructor-content, .payment-copy, .contact-card, .footer-grid > *, .footer-bottom, .kids-hero__copy, .kids-hero__media, .kids-section-heading, .kids-benefit, .kids-level, .kids-how article, .kids-session, .kids-instructor, .kids-final, .kids-footer, .diploma-hero__copy, .diploma-hero__visual, .diploma-section-heading, .diploma-metrics, .diploma-practice-card, .diploma-mentor, .diploma-cohort, .diploma-announcements article, .diploma-faq, .diploma-closing, .diploma-related__card, .diploma-footer'
+        '.section-heading, .instructor-visual, .instructor-content, .payment-copy, .contact-card, .footer-grid > *, .footer-bottom, .kids-section-heading, .kids-benefit, .kids-level, .kids-how article, .kids-session, .kids-instructor, .kids-final, .kids-footer, .diploma-section-heading, .diploma-metrics, .diploma-practice-card, .diploma-mentor, .diploma-cohort, .diploma-announcements article, .diploma-faq, .diploma-closing, .diploma-related__card, .diploma-footer'
       ), { stagger: false });
       observeElements(document.querySelectorAll('.course-card, .payment-method, .review-slide'));
     };
@@ -1019,40 +1030,7 @@
   };
 
 
-  const renderLearningPaths = (locale) => {
-    const paths = window.MTAcademyPaths;
-    const diploma = window.MTAcademyBackend;
-    if (!paths || !diploma) return;
-    const backendCopy = localizedObject(diploma.translations, locale, "ar");
-    const copy = {
-      ...localizedObject(paths.translations, locale, "ar"),
-      backend: { ...backendCopy.card, visualAlt: backendCopy.visualAlt, status: backendCopy.statusLabels[diploma.status] },
-    };
-    document.querySelectorAll("[data-path-text]").forEach((element) => {
-      setLocalizedText(element, textValue(getByPath(copy, element.dataset.pathText)));
-    });
-    document.querySelectorAll("[data-path-aria]").forEach((element) => {
-      element.setAttribute("aria-label", textValue(getByPath(copy, element.dataset.pathAria)));
-    });
-    document.querySelectorAll("[data-path-href]").forEach((link) => {
-      const offering = paths.offerings.find((item) => item.id === link.dataset.pathHref);
-      if (offering) configureLink(link, offering.href);
-    });
-    document.querySelectorAll("[data-path-image]").forEach((image) => {
-      const offering = paths.offerings.find((item) => item.id === image.dataset.pathImage);
-      if (!offering?.image) return;
-      image.src = offering.image.src;
-      image.width = offering.image.width;
-      image.height = offering.image.height;
-      image.alt = textValue(getByPath(copy, offering.imageAltKey || "imageAlt"));
-    });
-    document.querySelectorAll("[data-path-status='backend-diploma']").forEach((card) => {
-      card.dataset.offeringStatus = diploma.status;
-    });
-  };
-
-  const renderKidsOffering = (locale) => {
-    const data = window.MTAcademyKids;
+  const renderKidsOffering = (locale, data = window.MTAcademyKids) => {
     if (!data) return;
     const copy = localizedObject(data.translations, locale, "ar");
     const offer = data.promotion;
@@ -1068,6 +1046,6 @@
   };
 
   window.MTAcademyCore = Object.freeze({
-    lockPageScroll, unlockPageScroll, onReady, textValue, getByPath, firstValue, createElement, setAutoDirection, getValidRating, buildOrganizationSchema, buildCatalogSchema, technicalTextParts, isNonEmptyArray, localeCode, getSupportedLocales, findLocaleDescriptor, localizedObject, getInitialLocale, safeMediaSource, safeHref, isExternalHttpLink, configureLink, applySiteConfiguration, applyAccessibleLabels, initLanguageSwitching, initMobileNavigation, absoluteHttpUrl, initActiveNavigation, initTopLinks, initPathNavigation, initMotionSystem, initHeaderMotion, motionDuration, saveLocale, deepFreeze, renderKidsOffering, renderLearningPaths
+    lockPageScroll, unlockPageScroll, onReady, textValue, getByPath, firstValue, createElement, setAutoDirection, getValidRating, buildOrganizationSchema, buildCatalogSchema, technicalTextParts, isNonEmptyArray, localeCode, getSupportedLocales, findLocaleDescriptor, localizedObject, getInitialLocale, safeMediaSource, safeHref, isExternalHttpLink, configureLink, applySiteConfiguration, applyAccessibleLabels, initLanguageSwitching, initMobileNavigation, absoluteHttpUrl, initActiveNavigation, initTopLinks, initPathNavigation, initMotionSystem, initHeaderMotion, motionDuration, saveLocale, deepFreeze, renderKidsOffering
   });
 })();

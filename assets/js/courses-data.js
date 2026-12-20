@@ -9,7 +9,7 @@
 (function exposeMTAcademyData() {
   "use strict";
 
-  const statistics = window.MTAcademySite.instructorProfile.statistics;
+  const { statistics, organizations, ociCertificationYears } = window.MTAcademySite.instructorProfile;
   const number = value => value.toLocaleString('en-US');
   const siteConfig = {
     ...window.MTAcademySite,
@@ -21,7 +21,8 @@
       endsAt: "2027-01-01T00:00:00+02:00",
       timeZone: "Africa/Cairo",
       target: "#courses",
-      autoOpenDelay: 1500
+      autoOpenDelay: 1500,
+      openOnCatalogIntent: false
     },
     seo: {
       canonicalUrl: "https://mtacademy-courses.github.io/",
@@ -34,6 +35,8 @@
       totalLinkedInFollowers: `${number(statistics.linkedinFollowersOver)}+`,
       totalFacebookFollowers: `${number(statistics.facebookFollowersOver)}+`,
       totalMentorshipTrainees: `${number(statistics.mentorshipTraineesOver)}+`,
+      totalMentorshipCountries: `${number(statistics.mentorshipCountriesOver)}+`,
+      menteeRating: statistics.menteeRating.toFixed(1),
       totalParticipantReviews: `${number(statistics.participantReviewsAtLeast)}+`
     },
     reviewsGallery: {
@@ -179,7 +182,7 @@
       ar: {
         seo: {
           title: "مسارات تعلّم البرمجة | MT Academy",
-          description: "اكتشف كورسات Udemy وبرمجة الأطفال أونلاين من MT Academy. والحجز مفتوح لدبلومة Backend باستخدام Java وSpring Boot للمبتدئين من الصفر.",
+          description: "اكتشف كورسات Udemy وبرمجة الأطفال أونلاين من MT Academy. ودبلومة Backend باستخدام Java وSpring Boot للمبتدئين من الصفر.",
           socialImageAlt: "MT Academy — كورسات برمجة باللغة العربية"
         },
         headerCta: {
@@ -188,7 +191,7 @@
         promotion: {
           offerLabel: "عرض ديسمبر لفترة محدودة",
           floatingLabel: "خصم {discount}% • عرض ديسمبر",
-          floatingOpenLabel: "فتح تفاصيل عرض ديسمبر بخصم {discount}%",
+          floatingOpenLabel: "تفاصيل العرض",
           headline: "خصم {discount}% على كورسات MT Academy المتاحة على Udemy",
           supportingText: "اختَر الكورس المناسب وابدأ تطوير مهاراتك قبل انتهاء عرض ديسمبر.",
           popupSupportingText: "ابدأ رحلتك التعليمية الآن واستفد من خصم {discount}% على كورسات Udemy المتاحة قبل انتهاء العرض.",
@@ -207,8 +210,8 @@
         },
         hero: {
           eyebrow: "تعلّم البرمجة باللغة العربية",
-          title: "طوّر مهاراتك البرمجية مع MT Academy",
-          description: "اختَر مسارك مع MT Academy: كورسات برمجة على Udemy، أو برمجة للأطفال والمراهقين أونلاين لايف من 6 إلى 18 سنة. والحجز مفتوح لدبلومة Backend باستخدام Java وSpring Boot للمبتدئين من الصفر.",
+          title: "اختَر مسارك في البرمجة",
+          description: "اتعلّم على وقتك أو شارك في تدريب مباشر مع محمد تامر.",
           topics: ["هندسة البرمجيات", "قواعد البيانات", "تطوير الويب", "Kotlin", "Android", "REST APIs"],
           cta: {
             label: "اكتشف مسارات التعلّم",
@@ -222,25 +225,29 @@
         instructor: {
           eyebrow: "المدرّس",
           name: "محمد تامر",
-          headline: "مهندس برمجيات | سابقًا في السويدي إليكتريك | المؤسس والرئيس التنفيذي | مدرّس على Udemy | موجّه مهني | دبلومة دراسات عليا في علوم الحاسب | ITIL® v4 | كاتب مقالات تقنية",
-          statsLabel: "إحصائيات المدرّس",
-          learnersLabel: "متعلّم حول العالم على Udemy",
+          headline: "مهندس برمجيات واستشاري وموجّه في هندسة البرمجيات ومدرّس على Udemy",
+          statsLabel: "خبرة محمد تامر في التوجيه والتدريس ومتابعوه",
+          learnersLabel: "طالب على Udemy حول العالم",
           reviewsLabel: "تقييمًا على Udemy",
           linkedInFollowersLabel: "متابع على LinkedIn",
           facebookFollowersLabel: "متابع على Facebook",
-          mentorshipTraineesLabel: "متدرّب في المنتورشيب",
-          participantReviewsLabel: "تقييمات المتدربين",
+          mentorshipTraineesLabel: "مشارك في الإرشاد التقني",
+          mentorshipCountriesLabel: "دولة",
+          menteeRatingLabel: "تقييم المشاركين في الإرشاد التقني",
+          participantReviewsLabel: "تقييمًا من المشاركين",
+          rolesLabel: "عن خبرتي",
           summary: [
-            `أنا محمد تامر، مهندس برمجيات ومدرّس تقني وصانع محتوى وموجّه وكاتب تقني، أمتلك أكثر من ${statistics.professionalYearsOver} سنوات من الخبرة في تطوير البرمجيات.`,
-            "أنا المؤسس والرئيس التنفيذي لشركة MT Software Solutions، حيث أعمل على برمجيات المؤسسات والحلول الرقمية، كما أسست MT Academy لمساعدة المطورين على بناء مهارات عملية واتخاذ قرارات مهنية أفضل."
+            `عندي أكتر من ${statistics.professionalYearsOver} سنين خبرة في تطوير البرمجيات. أنا المؤسس والمدير التنفيذي لكل من ${organizations.software} و${organizations.academy}.`,
+            `ساعدت من خلال الإرشاد التقني أكتر من ${number(statistics.mentorshipTraineesOver)} شخص في ${statistics.mentorshipCountriesOver} دولة على الأقل يحققوا تقدّم حقيقي في مسارهم المهني.`
           ],
           moreLabel: "اقرأ النبذة الكاملة",
           biography: [
-            "بدأت رحلتي في هندسة البرمجيات بالتعلّم الذاتي المكثف من دون موجّه رسمي. هذه التجربة شكّلت أسلوبي في الهندسة اليوم: فهم الأساسيات بعمق، وحل المشكلات بطريقة منهجية، وبناء حلول عملية وقابلة للتوسع والصيانة.",
-            "عملت لمدة عامين في تطوير تطبيقات Android Native باستخدام Java وKotlin، ثم قضيت ثلاث سنوات مهندس برمجيات في السويدي إليكتريك، وشاركت في تكامل الأنظمة المعقدة، وتطوير الأنظمة الخلفية، وحلول RFID، وقواعد بيانات المؤسسات، وتطبيقات Oracle APEX.",
-            `درّست لأكثر من ${number(statistics.udemyLearnersOver)} متعلّم حول العالم على Udemy، وحصلت كورساتي هناك على ${number(statistics.udemyReviewCount)} تقييمًا. وفي المنتورشيب، اشتغلت مع أكثر من ${statistics.mentorshipTraineesOver} متدرّبًا من أكثر من ${statistics.mentorshipCountriesOver} دولة، وساعدتهم يطوّروا مهاراتهم ويرتّبوا خطواتهم المهنية.`,
-            "أدرس حاليًا دبلومة دراسات عليا في علوم الحاسب بجامعة القاهرة، مع التركيز على هندسة الحاسب ومعمارية البرمجيات وتصميم الأنظمة.",
-            "أساهم كذلك في مشاريع مفتوحة المصدر، وأكتب مقالات تقنية عن المبادئ الهندسية والمعمارية وتطوير البرمجيات في الواقع العملي. وقد تم تقدير نشاطي على GitHub ضمن تصنيفات المطورين الإقليمية، ومنها المركز 64 بين المطورين المؤثرين في أفريقيا والمركز 88 في مصر وفقًا للمساهمات العامة.",
+            "بدأت بتعلّم البرمجة بنفسي من غير موجّه. علشان كده، لما بشرح فكرة جديدة، ببدأ بالأساسيات وبنطبّقها سوا على مشكلة حقيقية.",
+            `اشتغلت سنتين في تطوير تطبيقات Android باستخدام Java وKotlin، وبعدها اشتغلت ${statistics.elsewedyYears} سنين مهندس برمجيات في السويدي إليكتريك. شاركت في تطوير الأنظمة الخلفية وتكامل الأنظمة وحلول RFID وقواعد بيانات المؤسسات وتطبيقات Oracle APEX.`,
+            `بدرّس على Udemy من أكتر من ${statistics.udemyTeachingYearsOver} سنين. وكمدرّس ومدرّب في Kids Coding Bootcamp، بساعد الأطفال يحوّلوا أفكارهم لألعاب ومواقع وتطبيقات.`,
+            `حاصل على دبلومة دراسات عليا في علوم الحاسب، وعلى شهادات Oracle Cloud Infrastructure (OCI) في عامَي ${ociCertificationYears.join(" و")}، وشهادة ITIL® v4.`,
+            "بشتغل كمان مهندس برمجيات لتدريب الذكاء الاصطناعي. أسست Giza Kotlin User Group، وبقدّم محتوى تقني على YouTube وبكتب مقالات عن هندسة البرمجيات وتصميم الأنظمة.",
+            "بساهم كمان في مشاريع مفتوحة المصدر. وقد تم تقدير نشاطي على GitHub ضمن تصنيفات المطورين الإقليمية، ومنها المركز 64 بين المطورين المؤثرين في أفريقيا والمركز 88 في مصر وفقًا للمساهمات العامة.",
             "يدفعني التعلّم المستمر والهندسة العملية ومشاركة المعرفة التي تساعد الناس على بناء مسارات مهنية أقوى وبرمجيات أفضل."
           ],
           focusTitle: "مجالات التركيز والخبرة",
@@ -320,7 +327,7 @@
           items: []
         },
         footer: {
-          statement: "كورسات Udemy وبرمجة الأطفال أونلاين، والحجز مفتوح لدبلومة Backend من MT Academy.",
+          statement: "كورسات Udemy وبرمجة الأطفال أونلاين، ودبلومة Backend من MT Academy.",
           navigationTitle: "روابط سريعة",
           categoriesTitle: "مجالات الكورسات",
           contactTitle: "تواصل معنا",
@@ -338,20 +345,12 @@
           starRatingLabel: "التقييم بالنجوم",
           heroTopicsLabel: "مجالات التعلّم"
         },
-        errorPage: {
-          pageTitle: "الصفحة غير موجودة | MT Academy",
-          title: "الصفحة غير موجودة",
-          description: "تعذّر العثور على الصفحة التي تبحث عنها.",
-          homeLabel: "العودة إلى الصفحة الرئيسية",
-          pathsLabel: "استكشف مسارات التعلّم",
-          pathsHref: "/#learning-paths",
-          languageSwitcherLabel: "تغيير اللغة"
-        }
+        errorPage: window.MTAcademySite.translations.ar.errorPage
       },
       en: {
         seo: {
           title: "Programming Learning Paths | MT Academy",
-          description: "Discover Udemy courses and live online kids coding from MT Academy, plus a Java and Spring Boot backend diploma for complete beginners, now open for registration.",
+          description: "Discover Udemy courses and live online kids coding from MT Academy, plus a Java and Spring Boot backend diploma for complete beginners.",
           socialImageAlt: "MT Academy — programming courses taught in Arabic"
         },
         headerCta: {
@@ -360,7 +359,7 @@
         promotion: {
           offerLabel: "DECEMBER LIMITED-TIME OFFER",
           floatingLabel: "{discount}% OFF • December offer",
-          floatingOpenLabel: "Open the {discount}% off December offer",
+          floatingOpenLabel: "View offer details",
           headline: "Get {discount}% off available MT Academy courses on Udemy",
           supportingText: "Choose the right course and start building your skills before the December offer ends.",
           popupSupportingText: "Start learning today and save {discount}% on available Udemy courses before the offer ends.",
@@ -379,8 +378,8 @@
         },
         hero: {
           eyebrow: "Learn programming in Arabic",
-          title: "Build your programming skills with MT Academy",
-          description: "Choose your path with MT Academy: Udemy programming courses, live online coding for ages 6–18, or the Java and Spring Boot Backend diploma for complete beginners, now open for registration.",
+          title: "Choose your coding path",
+          description: "Learn at your own pace or join live sessions with Mohamed Tamer.",
           topics: ["Software Engineering", "Databases", "Web Development", "Kotlin", "Android", "REST APIs"],
           cta: {
             label: "Explore learning paths",
@@ -394,25 +393,29 @@
         instructor: {
           eyebrow: "Instructor",
           name: "Mohamed Tamer",
-          headline: "Software Engineer | Ex- Elsewedy Electric | Founder & CEO | Udemy Instructor | Mentor | Computer Science Postgraduate Diploma | ITIL® v4 | Technical Articles Writer",
-          statsLabel: "Instructor statistics",
-          learnersLabel: "Udemy learners worldwide",
+          headline: "Software Engineering Consultant & Mentor, Udemy Instructor",
+          statsLabel: "Mohamed Tamer’s mentorship, teaching and social audience",
+          learnersLabel: "Udemy students worldwide",
           reviewsLabel: "Reviews on Udemy",
           linkedInFollowersLabel: "LinkedIn followers",
           facebookFollowersLabel: "Facebook followers",
-          mentorshipTraineesLabel: "Mentorship trainees",
+          mentorshipTraineesLabel: "Mentees",
+          mentorshipCountriesLabel: "Countries",
+          menteeRatingLabel: "Mentee rating",
           participantReviewsLabel: "Participant reviews",
+          rolesLabel: "My background",
           summary: [
-            `I’m Mohamed Tamer, a Software Engineer, technical educator, content creator, mentor, and technical writer with more than ${statistics.professionalYearsOver} years of experience in software development.`,
-            "I’m the Founder & CEO of MT Software Solutions, where I work on enterprise software and digital solutions, and the Founder & Mentor at MT Academy, where I help developers build practical skills and make better career decisions."
+            `I’m a software engineer with more than ${statistics.professionalYearsOver} years of experience in software development. I’m the founder and CEO of ${organizations.software} and ${organizations.academy}.`,
+            `I’ve helped more than ${number(statistics.mentorshipTraineesOver)} mentees across ${statistics.mentorshipCountriesOver}+ countries make real progress in their careers.`
           ],
           moreLabel: "Read the full bio",
           biography: [
-            "My journey into software engineering began with intensive self-study and no formal mentor. That experience shaped how I approach engineering today: learning the fundamentals deeply, solving problems systematically, and building solutions that are practical, scalable, and maintainable.",
-            "I spent two years in Android Native development using Java and Kotlin, followed by three years as a Software Engineer at Elsewedy Electric. There, I worked on complex system integrations, backend development, RFID solutions, enterprise databases, and low-code applications using Oracle APEX.",
-            `I have taught more than ${number(statistics.udemyLearnersOver)} learners worldwide on Udemy, where my courses have received ${number(statistics.udemyReviewCount)} reviews. Through mentorship, I have worked with more than ${statistics.mentorshipTraineesOver} trainees across more than ${statistics.mentorshipCountriesOver} countries, helping them develop their skills and organize their career steps.`,
-            "I’m currently pursuing a postgraduate diploma in Computer Science at Cairo University, focusing on Computer Engineering, Software Architecture, and System Design.",
-            "I also contribute to open-source projects and write technical articles about engineering principles, architecture, and real-world software development. My GitHub work has been recognized in regional developer rankings, including #64 among influential developers in Africa and #88 in Egypt by public contributions.",
+            "I taught myself to code without a mentor. That experience shapes how I teach today. I start with the fundamentals, then we work through a real problem together.",
+            `I spent two years building Android apps with Java and Kotlin, followed by ${statistics.elsewedyYears} years as a software engineer at Elsewedy Electric. My work included backend development, systems integration, RFID solutions, enterprise databases and Oracle APEX applications.`,
+            `I’ve taught on Udemy for more than ${statistics.udemyTeachingYearsOver} years. As an instructor and trainer for Kids Coding Bootcamp, I help children turn their ideas into games, websites and apps.`,
+            `I hold a postgraduate diploma in Computer Science. I earned Oracle Cloud Infrastructure (OCI) certifications in ${ociCertificationYears.join(" and ")} and hold ITIL® v4 certification.`,
+            "I also work as a software engineer for AI training. I founded Giza Kotlin User Group, create technical content on YouTube and write technical articles about software engineering and system design.",
+            "I contribute to open-source projects. My GitHub work has been recognized in regional developer rankings, including #64 among influential developers in Africa and #88 in Egypt by public contributions.",
             "I’m driven by continuous learning, practical engineering, and sharing knowledge that helps people build stronger careers and better software."
           ],
           focusTitle: "Main areas of focus",
@@ -492,7 +495,7 @@
           items: []
         },
         footer: {
-          statement: "Udemy courses and live online kids coding, with registration open for the Backend diploma from MT Academy.",
+          statement: "Udemy courses, live coding for kids and the Backend diploma from MT Academy.",
           navigationTitle: "Quick links",
           categoriesTitle: "Course fields",
           contactTitle: "Contact us",
@@ -510,15 +513,7 @@
           starRatingLabel: "Star rating",
           heroTopicsLabel: "Course topics"
         },
-        errorPage: {
-          pageTitle: "Page not found | MT Academy",
-          title: "Page not found",
-          description: "We could not find the page you are looking for.",
-          homeLabel: "Return to the home page",
-          pathsLabel: "Explore learning paths",
-          pathsHref: "/?lang=en#learning-paths",
-          languageSwitcherLabel: "Change language"
-        }
+        errorPage: window.MTAcademySite.translations.en.errorPage
       }
     }
   };

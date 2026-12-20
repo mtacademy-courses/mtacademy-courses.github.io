@@ -55,14 +55,14 @@ Course details, ratings, enrollment links, categories, learning outcomes, and lo
 
 ## Run locally
 
-For shared UI/UX ownership and the latest visual/responsive validation, see [UI/UX quality](docs/uiux-quality.md) and [platform maintenance](docs/platform-maintenance.md).
+See [the current release checks and maintenance guide](docs/upgrade-verification.md) for measurements, browser setup, asset generation and hosting checks. [Platform maintenance](docs/platform-maintenance.md) covers shared instructor facts, navigation and payment context.
 
 Clone the repository and start any static HTTP server:
 
 ```bash
 git clone https://github.com/mtacademy-courses/mtacademy-courses.github.io.git
 cd mtacademy-courses.github.io
-python3 -m http.server 8000
+python3 -m http.server 8000 --bind 127.0.0.1
 ```
 
 Then open [the homepage](http://localhost:8000/) [the kids page](http://localhost:8000/kids-coding-bootcamp/), or [the Backend diploma](http://localhost:8000/backend-development-diploma/). Test English with `?lang=en`, and Arabic with `?lang=ar`.
@@ -79,17 +79,22 @@ Opening `index.html` directly is not recommended because URL hashes, navigation 
 ├── 404.html                         # Localized error page
 ├── assets/
 │   ├── css/
-│   │   ├── styles.css               # Shared primitives and Udemy/homepage styles
+│   │   ├── styles.css               # Shared layout, components, tokens and 404
+│   │   ├── home.css                 # Home, catalog, dialogs, payments and reviews
 │   │   ├── kids-coding-bootcamp.css  # Kids page styles
 │   │   └── backend-diploma.css       # Registration page styles
 │   ├── js/
 │   │   ├── site-core.js             # Shared locale, navigation, metadata, scroll lock
 │   │   ├── site-data.js             # Shared academy identity/contact facts
 │   │   ├── courses-data.js          # Udemy content and scheduled campaign
-│   │   ├── app.js                   # Existing Udemy page controller
+│   │   ├── app.js                   # Home, course filtering, details and history
+│   │   ├── promotion.js             # Campaign timing and offer dialog
+│   │   ├── reviews.js               # Reviews, thumbnails and lightbox
+│   │   ├── not-found.js             # Bilingual 404 recovery
+│   │   ├── path-preview.js          # Generated bilingual path summary
 │   │   ├── kids-data.js             # Independent kids content, gallery and offer
 │   │   ├── kids.js                  # Kids page controller
-│   │   ├── learning-paths-data.js    # Shared homepage cards and translations
+│   │   ├── learning-paths-data.js    # Authoring input for path cards
 │   │   ├── backend-diploma-data.js   # Program facts, curriculum, projects, prices and translations
 │   │   └── backend-diploma.js        # Registration page controller
 │   ├── documents/                 # Backend overview and detailed curriculum PDFs
@@ -101,7 +106,7 @@ Opening `index.html` directly is not recommended because URL hashes, navigation 
 │       ├── backend/                 # Code-native illustration and social preview
 │       └── Me.png
 ├── scripts/shared-markup.cjs        # Shared static navigation/footer markup
-├── scripts/refresh-homepage.cjs      # Homepage content/stats/payments/navigation authoring
+├── scripts/refresh-homepage.cjs      # Home, path summary and 404 generation
 ├── scripts/refresh-kids-page.cjs     # Optional authoring helper for static Arabic HTML
 ├── scripts/refresh-backend-page.cjs  # Optional registration page authoring helper
 ├── docs/kids-image-sources.md        # Asset mapping and attribution
@@ -120,23 +125,22 @@ Udemy content remains in [`assets/js/courses-data.js`](assets/js/courses-data.js
 
 Kids content lives separately in [`assets/js/kids-data.js`](assets/js/kids-data.js), exposed as deeply frozen `window.MTAcademyKids`. The five levels are not Udemy products. Edit `translations.ar` and `translations.en` together for copy, FAQs, captions, alt text, learning focus, example ideas, and inquiry messages.
 
-Load scripts in this order:
+Load these local scripts in order with `defer`. The last controller also requests render blocking to settle the active language before first paint where supported.
 
-- Homepage: `site-core.js`, `site-data.js`, `courses-data.js`, `kids-data.js`, `backend-diploma-data.js`, `learning-paths-data.js`, `app.js`.
-- Kids page: `site-core.js`, `site-data.js`, `kids-data.js`, `kids.js`.
-- Backend: `site-core.js`, `site-data.js`, `backend-diploma-data.js`, `backend-diploma.js`.
-- 404: `site-core.js`, `site-data.js`, `courses-data.js`, `app.js`.
+| Page | After `site-core.js` and `site-data.js` |
+| --- | --- |
+| Home | `courses-data.js`, `path-preview.js`, `promotion.js`, `reviews.js`, `app.js` |
+| Kids | `kids-data.js`, `kids.js` |
+| Diploma | `backend-diploma-data.js`, `backend-diploma.js` |
+| 404 | `not-found.js` |
 
-All page controllers share locale storage (`mt-academy-locale`), safe links, metadata, mobile menu behavior, navigation tracking, and scroll locking. An explicit `?lang=en` or `?lang=ar` takes precedence over the saved preference and persists across pages. Switching languages preserves course dialog hashes and browser history state.
-
+An explicit `?lang=en` or `?lang=ar` takes precedence over the saved locale (`mt-academy-locale`). Course fragments and history state survive language changes. Storage failures leave the URL and current page usable.
 
 ### Shared homepage learning paths
 
-[`assets/js/learning-paths-data.js`](assets/js/learning-paths-data.js) exposes deeply frozen `window.MTAcademyPaths`: the three offering IDs/destinations, Kids and Backend preview image metadata, section heading, existing card summaries, and localized accessible image labels. This homepage content no longer belongs to `kids-data.js`.
+Edit the compact bilingual path descriptions and destinations in [learning-paths-data.js](assets/js/learning-paths-data.js). Registration status and the diploma visual come from the diploma data. The Kids offer comes from the Kids data. Run `node scripts/refresh-homepage.cjs` to write the Arabic cards and [path-preview.js](assets/js/path-preview.js) together. Both program refresh scripts also import this helper. Avoid hand edits to the generated preview.
 
-`renderLearningPaths(locale)` in `site-core.js` updates generic `data-path-*` bindings. Backend title, summary, facts, CTA, status, visual and localized alt text are resolved from the diploma's separate data source. `renderKidsOffering(locale)` now manages only the independent Kids discount; the Udemy campaign remains in the catalog controller.
-
-The two current cards retain their large box/cover images and occupy the first desktop row. The Backend diploma uses the shared learning-path card layout; mobile stacks all three in semantic order (Udemy, Kids, Backend). The six-item primary header groups the three paths under an accessible native Learning paths disclosure, in Udemy → Kids → Backend order. Mobile shows the same hierarchy expanded, below `70rem` (1120px). Kids-specific shortcuts remain inside the Kids page. The shared JavaScript cutoff matches the CSS. Content layout breakpoints remain independent.
+The three paths follow the same order on every screen. The primary navigation groups them inside a native desktop disclosure and an expanded mobile group below 70rem. The mobile language button stays visible outside the menu. The Udemy campaign is shown in the course catalog.
 
 ### Backend diploma — registration open
 
@@ -167,11 +171,9 @@ node scripts/refresh-backend-page.cjs
 node scripts/check-backend-content.cjs
 ```
 
-This helper uses Node's standard library and synchronizes the diploma page, its homepage card/visual, and the homepage instructor LinkedIn link. GitHub Pages serves the saved HTML without a build. Essential Arabic content and native FAQ disclosures work without JavaScript; the existing controller supplies English and saved language preference. The Kids navigation/footer links are maintained by its own data and authoring helper; run `node scripts/refresh-kids-page.cjs` after changing those.
+This helper rebuilds the saved diploma page and invokes the common homepage writer. Native section navigation, curriculum and FAQ disclosures remain usable in Arabic with JavaScript disabled.
 
-The homepage card and diploma hero use the supplied product box, optimized losslessly as `assets/images/backend/backend-development-diploma-box.webp`. Its transparency and complete artwork are preserved; descriptor-driven CSS excludes only outer transparent margins. The existing social preview source is `assets/images/backend/backend-social-preview.svg`; its updated registration-open PNG is 1200 × 630. See [`docs/backend-image-sources.md`](docs/backend-image-sources.md) for provenance, viewport bounds and verification.
-
-To use future approved program artwork, update `backend-diploma-data.js`'s `visual` path, actual dimensions and viewport bounds, update `visualAlt` in both languages, then regenerate the page/homepage. The learning-path registry reuses that descriptor for runtime rendering. Update social metadata only if replacing the separately sized social preview. The Backend portrait uses the original shared photo with a closer head-and-upper-body CSS frame; other paths retain their portrait styles.
+The homepage and diploma page use responsive versions of the supplied transparent box. Keep its full composition. If the artwork changes, update the visual path and dimensions, both localized alt texts, the responsive dimensions in the templates and the image generation inputs. Regenerate the assets and pages. The social preview is a separate file.
 
 The page uses native curriculum/FAQ disclosures, keyboard-accessible expand/collapse controls, section shortcuts, responsive layouts and the shared language/navigation/motion system. Course structured data reflects visible program information without inventing exact dates, reviews, accreditation or offers. See [`docs/backend-implementation-checklist.md`](docs/backend-implementation-checklist.md) for the complete 15-page source mapping and verification record. The exact start day and weekly timetable still require confirmation through the academy. Full application instructions and terms are published at `#apply` and `#booking-terms`.
 
@@ -181,9 +183,18 @@ The user-confirmed personal LinkedIn URL is maintained once as `MTAcademySite.in
 
 ### Shared facts, navigation, motion and payment maintenance
 
-The source of truth for instructor statistics is `instructorProfile.statistics` in `site-data.js`: 21,707+ Udemy learners worldwide, 750 Udemy reviews, 35,000+ LinkedIn followers, 43,000+ Facebook followers, 160+ mentorship trainees, 160+ participant reviews, 14+ countries and 8+ professional years. The homepage and Backend instructor sections link the Udemy review count to `instructorProfile.udemyRatingsUrl`. Course-level ratings and program enrollment figures remain separate.
+Use `instructorProfile` in [site-data.js](assets/js/site-data.js) for the shared portrait, organizations, OCI years, URLs and statistics. The current profile records 8+ years in software development, 3 at Elsewedy Electric and 4+ years teaching on Udemy. Mohamed holds a postgraduate diploma in Computer Science, OCI certifications from 2023 and 2025 and ITIL® v4.
 
-The same file owns the localized global navigation hierarchy. `scripts/shared-markup.cjs` generates static navigation; `site-core.js` handles current states, native disclosure behavior, locale-aware destinations, mobile focus/scroll lock and header measurements. All page controllers also reuse its shared reveal/header motion controllers and CSS timing tokens. Essential content is visible by default, including without JavaScript.
+| Audience | Approved figures |
+| --- | --- |
+| Mentorship | 160+ mentees across 14+ countries, 5.0 mentee rating |
+| Udemy | 21,707+ students worldwide and [750 reviews](https://www.udemy.com/user/mohamed-tamer-15/#ratings) |
+| Social | 37,000+ LinkedIn followers and 46,000+ Facebook followers |
+| Participant feedback | 160+ participant reviews, tracked independently of the rating |
+
+Edit the bilingual Home, Kids and diploma introductions in their respective product data files. See [profile maintenance](docs/platform-maintenance.md#instructor-evidence) for field names, source artwork and regression coverage.
+
+`site-data.js` also owns the localized global navigation hierarchy. `scripts/shared-markup.cjs` generates static navigation; `site-core.js` handles current states, native disclosure behavior, locale-aware destinations, mobile focus/scroll lock and header measurements. All page controllers also reuse its shared reveal/header motion controllers and CSS timing tokens. Essential content is visible by default, including without JavaScript.
 
 The payment section includes Western Union and bank transfer as academy arrangement options with inquiry links; no unconfirmed bank/recipient details are published, and these methods are not described as Udemy checkout methods.
 
@@ -195,13 +206,14 @@ node scripts/refresh-kids-page.cjs
 node scripts/refresh-backend-page.cjs
 node scripts/check-backend-content.cjs
 node scripts/check-asset-paths.cjs
+node scripts/check-site.cjs
 ```
 
 See [`docs/platform-maintenance.md`](docs/platform-maintenance.md) for data ownership, navigation order, motion behavior and remaining transfer details.
 
 ### Promotion configuration
 
-The **Udemy** hero offer, floating offer button, popup, countdowns, and eligible-course badges use `siteConfig.promotion` in `courses-data.js` as one source of truth. This campaign applies only to the Udemy catalog. Configure `enabled`, `discountPercent`, `startsAt`, and `endsAt` there; campaign timestamps must include an explicit timezone offset. The promotion is active from `startsAt` (inclusive) until `endsAt` (exclusive), and all promotional UI is removed automatically outside that window.
+The **Udemy** catalog banner, offer details, timer and course badges use `siteConfig.promotion` in `courses-data.js`. Keep explicit time zones. The active interval includes `startsAt` and excludes `endsAt`. The default `openOnCatalogIntent: false` keeps details user-initiated. Enabling it allows the delayed prompt after catalog engagement. Always check eligibility, start, expiry and dismissal in an isolated preview.
 
 Coupon and enrollment URLs are maintained separately for each course. Verify new coupon URLs before publishing them—changing the promotion schedule does not make an older coupon link valid for the new campaign.
 
@@ -241,8 +253,9 @@ When adding a course:
 3. Add the course image to `assets/images/courses/` as a transparent WebP cutout.
 4. Update the image path, alternative text, width, and height.
 5. Provide both Arabic and English translations for every visible field.
-6. Use complete `https://` URLs for enrollment links.
+6. Use approved `https://www.udemy.com/` enrollment links.
 7. Update `rating.value`, `rating.max`, and `rating.reviewCount` together.
+8. Generate the local image variants and refresh saved pages. The homepage helper also writes the Arabic course links shown with JavaScript disabled. See [the verification guide](docs/upgrade-verification.md).
 
 Optional values may be `""`, `null`, or `[]`; the interface hides unavailable content instead of showing empty fields.
 
@@ -267,7 +280,7 @@ Before publishing, run:
 node scripts/check-asset-paths.cjs
 ```
 
-This dependency-free check compares configured and static asset paths against exact filenames in the Git index. It catches case-only mismatches that can work on macOS but return 404 on GitHub Pages, and detects assets that have not been added to Git. Stage new assets before running it.
+The checker compares asset names with exact paths from Git, including new non-ignored files. Check the working tree separately to make sure all referenced assets are included before any future release.
 
 ## Quality checklist
 

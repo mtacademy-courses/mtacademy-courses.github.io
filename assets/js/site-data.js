@@ -49,13 +49,18 @@
   "instructorProfile": {
     "linkedinUrl": linkedInUrl,
     "udemyRatingsUrl": "https://www.udemy.com/user/mohamed-tamer-15/#ratings",
+    "organizations": { "software": "MT Software Solutions", "academy": "MT Academy" },
+    "ociCertificationYears": [2023, 2025],
     "statistics": {
       "qualification": "more-than",
       "professionalYearsOver": 8,
+      "elsewedyYears": 3,
+      "udemyTeachingYearsOver": 4,
+      "menteeRating": 5,
       "udemyLearnersOver": 21707,
       "udemyReviewCount": 750,
-      "linkedinFollowersOver": 35000,
-      "facebookFollowersOver": 43000,
+      "linkedinFollowersOver": 37000,
+      "facebookFollowersOver": 46000,
       "mentorshipTraineesOver": 160,
       "participantReviewsAtLeast": 160,
       "mentorshipCountriesOver": 14
@@ -70,6 +75,15 @@
   },
   "translations": {
     "ar": {
+      "errorPage": {
+          pageTitle: "الصفحة غير موجودة | MT Academy",
+          title: "الصفحة غير موجودة",
+          description: "تعذّر العثور على الصفحة التي تبحث عنها.",
+          homeLabel: "العودة إلى الصفحة الرئيسية",
+          pathsLabel: "استكشف مسارات التعلّم",
+          pathsHref: "/#learning-paths",
+          languageSwitcherLabel: "تغيير اللغة"
+        },
       "primaryNavigation": [{"label": "الرئيسية", "href": "/#top"}, {"label": "مسارات التعلّم", "href": "/#learning-paths"}, {"label": "المدرّس", "href": "/#instructor"}, {"label": "تقييمات Udemy", "href": "/#reviews"}, {"label": "طرق الدفع", "href": "/#payment"}, {"label": "تواصل معنا", "href": "/#contact"}],
       "learningNavigation": [{"label": "كورسات Udemy", "href": "/#courses"}, {"label": "برمجة الأطفال", "href": "/kids-coding-bootcamp/"}, {"label": "دبلومة Backend", "href": "/backend-development-diploma/"}],
       "learningOverviewLabel": "اكتشف كل المسارات",
@@ -87,6 +101,15 @@
       }
     },
     "en": {
+      "errorPage": {
+          pageTitle: "Page not found | MT Academy",
+          title: "Page not found",
+          description: "We could not find the page you are looking for.",
+          homeLabel: "Return to the home page",
+          pathsLabel: "Explore learning paths",
+          pathsHref: "/?lang=en#learning-paths",
+          languageSwitcherLabel: "Change language"
+        },
       "primaryNavigation": [{"label": "Home", "href": "/#top"}, {"label": "Learning paths", "href": "/#learning-paths"}, {"label": "Instructor", "href": "/#instructor"}, {"label": "Udemy reviews", "href": "/#reviews"}, {"label": "Payment", "href": "/#payment"}, {"label": "Contact", "href": "/#contact"}],
       "learningNavigation": [{"label": "Udemy courses", "href": "/#courses"}, {"label": "Kids coding", "href": "/kids-coding-bootcamp/"}, {"label": "Backend diploma", "href": "/backend-development-diploma/"}],
       "learningOverviewLabel": "Explore all learning paths",

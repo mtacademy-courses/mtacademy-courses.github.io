@@ -1,6 +1,7 @@
 /** Kids Bootcamp: independent curriculum, translations, image evidence, and offer. */
 (() => {
   "use strict";
+  const { academy } = window.MTAcademySite.instructorProfile.organizations;
   const sessions = [
     [62, 'scratch-session-collage'], [63, 'scratch-lesson-presentation'],
     [64, 'scratch-live-editor'], [65, 'bootcamp-session-collage'],
@@ -23,7 +24,7 @@
       localNavigationLabel: "روابط داخل صفحة الأطفال",
       localNavigation: [{"label": "المستويات", "href": "#levels"}, {"label": "المحاضرات", "href": "#sessions"}, {"label": "أسئلة شائعة", "href": "#faq"}],
       interface: { ...window.MTAcademySite.translations.ar.interface },
-      hero: { eyebrow: 'برمجة للأطفال والمراهقين · من 6 إلى 18 سنة', title: 'أفكار صغيرة.\nإبداعات كبيرة.', description: 'خلّي طفلك يبدأ رحلته في البرمجة بطريقة ممتعة وعملية. في MT Academy، بنتعلّم أونلاين لايف وبنطبّق بإيدينا، من أول لعبة تفاعلية لحد بناء تطبيق وموقع وكتابة كود.', cta: 'استفسر عن التسجيل', secondaryCta: 'اكتشف المستويات', note: 'للمبتدئين تمامًا · تفاعل مباشر مع المدرّس', mediaCaption: 'لحظة تعلّم حقيقية من محاضراتنا', imageAlt: 'واجهة Scratch أثناء محاضرة أونلاين مع طفل ومدرّس MT Academy' },
+      hero: { eyebrow: 'برمجة للأطفال والمراهقين · من 6 إلى 18 سنة', title: 'من أول لعبة\nلأول تطبيق.', description: 'طفلك هيصمّم ألعاب ومواقع وتطبيقات في حصص أونلاين مباشرة. هنبدأ معاه خطوة بخطوة، حتى لو دي أول مرة يكتب كود.', cta: 'استفسر عن التسجيل', secondaryCta: 'اكتشف المستويات', note: 'للمبتدئين تمامًا · تفاعل مباشر مع المدرّس', mediaCaption: 'لحظة تعلّم حقيقية من محاضراتنا', imageAlt: 'واجهة Scratch أثناء محاضرة أونلاين مع طفل ومدرّس MT Academy' },
       roadmapLabel: 'المستويات الخمسة', footerNavigationLabel: 'روابط سريعة', assetChangeLabel: 'تم تغيير الحجم والصيغة',
       offerTemplate: 'خصم يصل إلى {percent}%',
       facts: [{ value: '6–18', label: 'سنة · أطفال ومراهقون' }, { value: '80%', label: 'تطبيق عملي' }, { value: 'لايف', label: 'محاضرات أونلاين' }, { value: '12', label: 'حصة لكل مستوى' }, { value: 'أسبوعيًا', label: 'حصة واحدة' }, { value: '3 ساعات', label: 'مدة كل حصة' }],
@@ -51,7 +52,7 @@
         { caption: 'Code.org · بناء مشهد تفاعلي', alt: 'برمجة شخصيات في مشهد بحري باستخدام Code.org خلال محاضرة فعلية' }
       ],
       gallery: { openTemplate: 'عرض الصورة: {caption}', close: 'إغلاق الصورة', previous: 'الصورة السابقة', next: 'الصورة التالية', loading: 'جارٍ تحميل الصورة…', error: 'تعذّر تحميل الصورة. جرّب صورة أخرى.', positionTemplate: 'الصورة {current} من {total}' },
-      instructor: { eyebrow: 'مع المدرّس', name: 'محمد تامر', title: 'نتعلّم مع بعض،\nخطوة بخطوة.', description: 'مهندس برمجيات ومؤسس MT Academy ومدرّس على Udemy. في المحاضرات، بنتفاعل مباشرة مع الأطفال وبنساعدهم يحوّلوا الفكرة لتطبيق.', link: 'اعرف أكتر عن المدرّس' },
+      instructor: { eyebrow: 'مع المدرّس', name: 'محمد تامر', title: 'نتعلّم مع بعض،\nخطوة بخطوة.', description: `مهندس برمجيات، ومؤسس ومدير تنفيذي لـ ${academy}، ومدرّس ومدرّب برنامج Kids Coding Bootcamp. في الحصص المباشرة، بيساعد الأطفال يحوّلوا أفكارهم لألعاب ومواقع وتطبيقات خطوة بخطوة.`, link: 'اعرف أكتر عن المدرّس' },
       faqHeading: { eyebrow: 'لأولياء الأمور', title: 'أسئلتك، بإجابات واضحة.', description: 'كل ما تحتاج تعرفه عن طريقة التعلّم وتفاصيل البرنامج.' },
       faqs: [
         { question: 'البرنامج مناسب لسن كام؟', answer: 'مناسب للأطفال والمراهقين من 6 إلى 18 سنة، بشرح وأنشطة تراعي سن الطفل.' },
@@ -64,14 +65,14 @@
       ],
       final: { eyebrow: 'بداية جديدة لفكرة كبيرة', title: 'خلّي الفضول\nيبقى مهارة.', description: 'ابعت لنا سن طفلك، ونتكلم عن المستوى المناسب وتفاصيل التسجيل.', cta: 'تواصل لمعرفة المستوى المناسب', note: 'الزر يفتح واتساب للاستفسار عن التسجيل.' },
       inquiryMessage: 'مرحبًا، أريد الاستفسار عن Kids Coding Bootcamp لطفلي ومعرفة المستوى المناسب وتفاصيل التسجيل.',
-      footer: { statement: 'كورسات Udemy وبرمجة الأطفال أونلاين، وقريبًا دبلومة Backend من MT Academy.', home: 'الرئيسية', udemy: 'كورسات Udemy', kids: 'برمجة الأطفال', backend: 'دبلومة Backend', top: 'العودة للأعلى', copyright: 'MT Academy. جميع الحقوق محفوظة.' },
+      footer: { statement: 'كورسات Udemy وبرمجة الأطفال أونلاين، ودبلومة Backend من MT Academy.', home: 'الرئيسية', udemy: 'كورسات Udemy', kids: 'برمجة الأطفال', backend: 'دبلومة Backend', top: 'العودة للأعلى', copyright: 'MT Academy. جميع الحقوق محفوظة.' },
     },
     en: {
       seo: { title: 'Kids Coding Bootcamp | Live Online Coding | MT Academy', description: 'Live online coding for children and teenagers aged 6–18. 80% practical learning across five levels, from Code.org and Scratch to apps, websites, and Python.', socialImageAlt: 'MT Academy Kids Coding Bootcamp — practical live online learning' },
       localNavigationLabel: "Links within the Kids page",
       localNavigation: [{"label": "Levels", "href": "#levels"}, {"label": "Our sessions", "href": "#sessions"}, {"label": "FAQs", "href": "#faq"}],
       interface: { ...window.MTAcademySite.translations.en.interface },
-      hero: { eyebrow: 'Coding for kids & teens · Ages 6–18', title: 'Small ideas.\nBig creations.', description: 'Let your child discover coding through fun, practical learning. At MT Academy, we meet live online and learn by doing — from an interactive game to an app, a website, and their first lines of code.', cta: 'Ask about enrollment', secondaryCta: 'Explore the levels', note: 'Complete beginners welcome · Live instructor interaction', mediaCaption: 'A real learning moment from our sessions', imageAlt: 'A child and MT Academy instructor working in the Scratch editor during a live online session' },
+      hero: { eyebrow: 'Coding for kids & teens · Ages 6–18', title: 'From their first game\nto their first app.', description: 'In live online classes, your child builds games, websites and apps with a teacher guiding each step. No coding experience needed.', cta: 'Ask about enrollment', secondaryCta: 'Explore the levels', note: 'Complete beginners welcome · Live instructor interaction', mediaCaption: 'A real learning moment from our sessions', imageAlt: 'A child and MT Academy instructor working in the Scratch editor during a live online session' },
       roadmapLabel: 'The five learning levels', footerNavigationLabel: 'Quick links', assetChangeLabel: 'Resized and converted',
       offerTemplate: 'Up to {percent}% off',
       facts: [{ value: '6–18', label: 'Years · Kids & teens' }, { value: '80%', label: 'Practical learning' }, { value: 'Live', label: 'Online sessions' }, { value: '12', label: 'Sessions per level' }, { value: 'Weekly', label: 'One session' }, { value: '3 hours', label: 'Per session' }],
@@ -99,7 +100,7 @@
         { caption: 'Code.org · Building an interactive scene', alt: 'Programming characters in an underwater Code.org scene during an actual session' }
       ],
       gallery: { openTemplate: 'View image: {caption}', close: 'Close image', previous: 'Previous image', next: 'Next image', loading: 'Loading image…', error: 'Unable to load this image. Try another image.', positionTemplate: 'Image {current} of {total}' },
-      instructor: { eyebrow: 'Meet your instructor', name: 'Mohamed Tamer', title: 'Learning together,\none step at a time.', description: 'Software engineer, MT Academy founder, and Udemy instructor. In our sessions, we interact directly with children and help turn ideas into practical activities.', link: 'More about the instructor' },
+      instructor: { eyebrow: 'Meet your instructor', name: 'Mohamed Tamer', title: 'Learning together,\none step at a time.', description: `Mohamed is a software engineer, founder and CEO of ${academy}, and the instructor and trainer for Kids Coding Bootcamp. He helps children turn ideas into games, websites and apps through live, guided practice.`, link: 'More about the instructor' },
       faqHeading: { eyebrow: 'For parents', title: 'Your questions, answered.', description: 'Get to know the learning approach and the program details.' },
       faqs: [
         { question: 'What ages is the program for?', answer: 'Children and teenagers aged 6–18, with age-appropriate explanations and activities.' },
@@ -112,7 +113,7 @@
       ],
       final: { eyebrow: 'A new beginning for a big idea', title: 'Turn curiosity\ninto a skill.', description: 'Tell us your child’s age, and let’s talk about a suitable level and enrollment details.', cta: 'Ask about the right level', note: 'This button opens WhatsApp for an enrollment inquiry.' },
       inquiryMessage: 'Hello, I would like to ask about the Kids Coding Bootcamp for my child, the appropriate level, and enrollment details.',
-      footer: { statement: 'Udemy courses and live online kids coding, with a Backend diploma coming soon from MT Academy.', home: 'Home', udemy: 'Udemy courses', kids: 'Kids coding', backend: 'Backend diploma', top: 'Back to top', copyright: 'MT Academy. All rights reserved.' },
+      footer: { statement: 'Udemy courses, live coding for kids and the Backend diploma from MT Academy.', home: 'Home', udemy: 'Udemy courses', kids: 'Kids coding', backend: 'Backend diploma', top: 'Back to top', copyright: 'MT Academy. All rights reserved.' },
     }
   };
   window.MTAcademyKids = window.MTAcademyCore.deepFreeze({

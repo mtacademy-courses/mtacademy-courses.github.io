@@ -2,6 +2,8 @@
 <html lang="ar" dir="rtl">
   <head>
     <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self'; style-src 'self'; img-src 'self'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex">
     <meta name="theme-color" content="#f8f6f2">
@@ -12,8 +14,7 @@
     <link rel="stylesheet" href="/assets/css/styles.css">
     <script defer src="/assets/js/site-core.js"></script>
     <script defer src="/assets/js/site-data.js"></script>
-    <script defer src="/assets/js/courses-data.js"></script>
-    <script defer src="/assets/js/app.js"></script>
+    <script blocking="render" defer src="/assets/js/not-found.js"></script>
   </head>
   <body data-page="404">
     <main class="not-found-page">

@@ -1,24 +1,26 @@
 # Shared platform maintenance
 
-Updated 2026-10-19.
+See [the latest verification and handoff](upgrade-verification.md) for the current script map, rebuild order, browser matrix and hosting boundaries. Older measurements below refer to the October 2026 revision.
 
 ## Instructor evidence
 
-`MTAcademySite.instructorProfile.statistics` in `assets/js/site-data.js` owns the user-confirmed instructor figures:
+Maintain `MTAcademySite.instructorProfile` in `assets/js/site-data.js`. The current owner-supplied figures take precedence over older figures on external pages. The website requires no live profile feed.
 
-- `professionalYearsOver`: 8.
-- `udemyLearnersOver`: 21707.
-- `udemyReviewCount`: 750.
-- `linkedinFollowersOver`: 35000.
-- `facebookFollowersOver`: 43000.
-- `mentorshipTraineesOver`: 160.
-- `participantReviewsAtLeast`: 160.
-- `mentorshipCountriesOver`: 14.
-- `qualification`: `more-than`.
+| Fields under `statistics` | Approved value | Consumer |
+| --- | --- | --- |
+| `professionalYearsOver`, `elsewedyYears`, `udemyTeachingYearsOver` | 8+, 3, 4+ | Home summary and full bio, engineering experience on Backend |
+| `mentorshipTraineesOver`, `mentorshipCountriesOver` | 160+, 14+ | Home and Backend mentorship evidence |
+| `menteeRating` | 5 displayed as 5.0 | Home mentorship row only |
+| `udemyLearnersOver`, `udemyReviewCount` | 21,707+, 750 | Home and Backend. The exact review count uses `udemyRatingsUrl` with its fragment. |
+| `linkedinFollowersOver`, `facebookFollowersOver` | 37,000+, 46,000+ | Home social statistics |
+| `participantReviewsAtLeast` | 160+ | Separate feedback count in the extended biography. Its relationship to the mentee rating sample is unknown. |
 
-Homepage counters and the Backend instructor section derive their displays from this object. Lower bounds are shown with a trailing `+`, and the numbers are isolated as LTR in either locale. The reported Udemy review count is exact and links to `instructorProfile.udemyRatingsUrl`. The homepage lists participant reviews and mentorship trainees as distinct figures. These metrics describe the instructor's audience and prior experience. Individual course reviews and program enrollment figures are maintained separately.
+Use the profile’s `organizations` for MT Software Solutions and MT Academy, and `ociCertificationYears` for 2023 and 2025. The completed Computer Science postgraduate diploma and ITIL® v4 are in the localized Home biography. Keep that personal qualification separate from the Backend program for sale. The rating must keep one decimal place. Only mark lower-bound counters with `data-count-up`. Preserve LTR number isolation in Arabic and the trailing plus for lower bounds.
 
-The homepage’s previous 7-year summary, stale totals and ambiguous mentorship-review paragraph were corrected. Its hero now describes all three paths, announcing open Backend registration.
+- Home uses `assets/js/courses-data.js` for both languages, including summary, biography, credentials, community work and the separate stats labels. `scripts/refresh-homepage.cjs` regenerates the paragraphs from both arrays using the saved Arabic strings and indexed bindings. Maintain matching locale keys and lengths.
+- Kids uses `assets/js/kids-data.js` for parent-facing teaching context. Backend uses `assets/js/backend-diploma-data.js` for professional experience and attribution. Do not attach mentoring outcomes to new programs or individual courses.
+- The portrait remains the main visual. The owner supplied the [MT Software Solutions](https://mtacademy-mentor.github.io/assets/images/preview/MT-Software-Solutions.webp) and [MT Academy](https://mtacademy-mentor.github.io/assets/images/preview/MT-Academy.webp) artwork. The original 192 × 192 WebP files are local in `assets/images/brand`. Their accessible names come from the founder statement adjacent to them. The logos are decorative, unlinked and lazy-loaded.
+- After approved changes run the [synchronization commands](#synchronize-saved-arabic-content) and the [browser suite](upgrade-verification.md#repeat-the-checks). Update the profile expectations only when a new figure is explicitly approved. The check uses a temporary copy to verify that follower and mentee edits propagate independently of participant reviews. Open `/?lang=ar#instructor` and `/?lang=en#instructor`, expand the biography and toggle the language while reading the education paragraph. Verify rating precision with motion enabled and at 200% text.
 
 ## Global navigation
 
@@ -35,7 +37,7 @@ Desktop uses a native `details`/`summary` disclosure with an overview link and t
 
 `sharedNavigationConfig` in `site-core.js` converts homepage destinations into local hashes only on the homepage; inner routes use root destinations. English cross-route links explicitly carry `?lang=en`. Current route links use `aria-current="page"`; current homepage/local sections use `location`. A normal CSS active background replaces the previous position-dependent navigation pill. Active sections are tracked with a passive requestAnimationFrame-throttled scroll handler using the measured header height and a document-bottom correction.
 
-The shared breakpoint remains 70rem (1120px) in CSS and JavaScript. Resizing to desktop closes the mobile menu, clears scroll lock and restores focus to visible content, even when CSS has already blurred the hidden mobile controls. Switching back returns disclosure focus to the mobile toggle. The floating promotion flag is hidden while a menu or dialog is open. `initHeaderMotion` measures header height and sets `--header-height` for menu positioning and anchor scroll padding.
+The shared breakpoint remains 70rem (1120px) in CSS and JavaScript. Resizing to desktop closes the mobile menu, clears scroll lock and restores focus to visible content, even when CSS has already blurred the hidden mobile controls. Switching back returns disclosure focus to the mobile toggle. The Udemy offer is inline in the catalog. Its details open on request by default. `initHeaderMotion` measures header height and sets `--header-height` for menu positioning and anchor scroll padding.
 
 Kids Levels, Our sessions and FAQs remain available in a separate localized page-local shortcut bar. Footer destinations share the same site hierarchy.
 
@@ -69,14 +71,16 @@ After editing shared facts/navigation, localized content or payment methods, run
 node scripts/refresh-homepage.cjs
 node scripts/refresh-kids-page.cjs
 node scripts/refresh-backend-page.cjs
+node scripts/check-backend-content.cjs
 node scripts/check-asset-paths.cjs
+node scripts/check-site.cjs
 ```
 
-The homepage helper synchronizes the header/footer, data-bound Arabic copy, instructor counters and complete static payment cards. The Kids/Backend helpers synchronize their full saved pages; the Backend helper also maintains its homepage card and the shared instructor LinkedIn link. All are Node standard-library authoring tools. GitHub Pages serves the saved files directly without a build.
+The homepage helper owns the saved Home and 404 bindings, path cards, instructor facts, payment cards, metadata and generated path summary. Both program helpers invoke it after regenerating their own pages. The optional image helper and browser tests use development packages outside the site. GitHub Pages serves the saved files directly.
 
 Verify idempotence, both locales, widths around 1120px, keyboard/focus behavior, reduced motion, no-JavaScript content, course dialogs/history, Kids gallery and image paths before publishing. Source changes do not publish the site automatically.
 
-## Verification for this update
+## Historical verification from October 2026
 
 - 48 browser check groups passed: 42 responsive route/locale combinations (three routes × two languages × 320, 390, 768, 1024, 1119, 1120 and 1440px), plus breakpoint focus/scroll-lock handling, section navigation, saved Arabic without JavaScript, normal/reduced motion, missing-observer fallback and existing course/gallery/FAQ/404 interactions.
 - No uncaught JavaScript errors, failed HTTP asset responses, broken images or horizontal/header overflow were observed in these checks. Desktop/mobile screenshots of navigation, statistics, instructor evidence and payments were inspected.
@@ -150,7 +154,9 @@ Regenerate the saved Arabic page and check the result after either change.
 ```sh
 node scripts/refresh-backend-page.cjs
 node scripts/check-backend-content.cjs
+node scripts/check-backend-content.cjs
 node scripts/check-asset-paths.cjs
+node scripts/check-site.cjs
 git diff --check
 ```
 

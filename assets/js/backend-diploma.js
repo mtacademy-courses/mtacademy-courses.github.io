@@ -50,6 +50,23 @@
         ]
       });
     };
+    const sectionMenu = document.querySelector('.diploma-index');
+    const sectionNav = sectionMenu.closest('nav');
+    const measureNav = () => document.documentElement.style.setProperty('--section-height', sectionNav.offsetHeight + 'px');
+    measureNav();
+    if (typeof ResizeObserver === 'function') new ResizeObserver(measureNav).observe(sectionNav);
+    document.addEventListener('click', event => {
+      if (!sectionMenu.contains(event.target) || event.target.closest('a')) sectionMenu.open = false;
+    });
+    sectionMenu.addEventListener('focusout', event => {
+      if (event.relatedTarget && !sectionMenu.contains(event.relatedTarget)) sectionMenu.open = false;
+    });
+    sectionMenu.addEventListener('keydown', event => {
+      if (event.key === 'Escape') {
+        sectionMenu.open = false;
+        sectionMenu.querySelector('summary').focus();
+      }
+    });
     document.querySelector('[data-curriculum-controls]').hidden = false;
     for (const [selector, open] of [['[data-expand-curriculum]', true], ['[data-collapse-curriculum]', false]]) {
       document.querySelector(selector).addEventListener('click', () => {

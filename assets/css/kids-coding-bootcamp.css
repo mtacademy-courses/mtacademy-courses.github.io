@@ -1,9 +1,8 @@
 /* Kids page only; shared identity and primitives live in styles.css. */
 body[data-page="kids"] { background: var(--background); }
-.kids-hero { position: relative; padding-block: 8.5rem 2.5rem; overflow: hidden; background: radial-gradient(ellipse at 5% 20%, #e8c96a33, transparent 48%); }
+.kids-hero { position: relative; padding-block: calc(var(--header-height) + 3rem) 2.5rem; overflow: hidden; background: linear-gradient(120deg, #fff0cc, #fffcf5 65%); }
 .kids-hero__grid { display: grid; gap: 2.5rem; align-items: center; }
-.kids-program-name { margin-block: 1rem; font-size: .85rem; letter-spacing: .13em; font-weight: 800; color: var(--green); text-align: start; }
-.kids-hero h1 { margin-block: 0 1.75rem; color: var(--green); font-size: var(--heading-hero); line-height: 1.12; letter-spacing: -.045em; white-space: pre-line; }
+.kids-hero h1 { margin-block: 0 1rem; color: var(--green); font-size: var(--heading-hero); line-height: 1.12; letter-spacing: -.02em; white-space: pre-line; }
 .kids-hero__description { max-width: 37rem; font-size: 1.08rem; line-height: 1.9; color: var(--text-muted); }
 .kids-hero__actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-block: 1.75rem 1rem; }
 .kids-hero__note { color: var(--text-muted); font-size: .8rem; }
@@ -14,7 +13,7 @@ body[data-page="kids"] { background: var(--background); }
 .kids-hero__image { display: block; width: 100%; height: auto; object-fit: contain; }
 .kids-hero__media figcaption { display: flex; align-items: center; justify-content: center; gap: .5rem; padding: 1rem .25rem .25rem; font-size: .8rem; font-weight: 700; color: var(--green); }
 .kids-live-dot { width: .45rem; height: .45rem; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 .25rem #1a3a2e16; flex-shrink: 0; }
-.kids-code-mark { position: absolute; inset-inline-end: -.75rem; inset-block-start: -1.75rem; display: grid; place-items: center; width: 4rem; height: 4rem; font: 800 1.5rem monospace; background: var(--gold-light); color: var(--green); border: 5px solid var(--background); border-radius: 1rem; transform: rotate(9deg); }
+.kids-code-mark { direction: ltr; white-space: nowrap; position: absolute; inset-inline-end: -.75rem; inset-block-start: -1.75rem; display: grid; place-items: center; width: 4rem; height: 4rem; font: 800 1.5rem monospace; background: var(--gold-light); color: var(--green); border: 5px solid var(--background); border-radius: 1rem; transform: rotate(9deg); }
 .kids-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; margin-block-start: 3.5rem; border: 1px solid var(--border); border-radius: 1.25rem; overflow: hidden; background: var(--border); }
 .kids-fact { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .35rem; padding: 1.25rem .5rem; background: white; text-align: center; }
 .kids-fact strong { font-size: clamp(1.4rem, 2.4vw, 1.9rem); color: var(--green); font-weight: 850; }
@@ -56,7 +55,7 @@ body[data-page="kids"] { background: var(--background); }
 .kids-source a { text-decoration: underline; text-underline-offset: 3px; }
 .kids-how { display: grid; gap: 1rem; }
 .kids-how article { position: relative; padding: 2rem; border: 1px solid var(--border); border-radius: 1rem; background: white; }
-.kids-how__number { display: block; margin-block-end: 1rem; font-size: 2rem; font-weight: 800; color: #c9a84c; }
+.kids-how__number { display: block; margin-block-end: 1rem; font-size: 2rem; font-weight: 800; color: var(--gold-ink); }
 .kids-how h3 { color: var(--green); font-size: 1.2rem; margin-block-end: .5rem; }
 .kids-how p { color: var(--text-muted); margin: 0; }
 .kids-sessions-section { background: var(--green); }
@@ -72,6 +71,7 @@ body[data-page="kids"] { background: var(--background); }
 .kids-instructor { display: grid; gap: 2rem; align-items: center; }
 .kids-instructor__portrait { max-width: 20rem; height: 23rem; border-radius: 1.5rem; overflow: hidden; background: #e8e4de; }
 .kids-instructor__portrait img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; }
+.kids-instructor .technical-name { display: inline-block; max-width: 100%; white-space: normal; }
 .kids-instructor__name { color: var(--green); font-weight: 800; margin-block: 1.25rem .75rem; }
 .kids-instructor p:not(.eyebrow):not(.kids-instructor__name) { max-width: 35rem; color: var(--text-muted); margin-block-end: 1.5rem; }
 .kids-faq-section { background: white; border-block: 1px solid var(--border); }
@@ -119,7 +119,7 @@ body[data-page="kids"] { background: var(--background); }
   .kids-footer nav, .kids-footer > p:last-child { grid-column: 2; }
 }
 @media (max-width: 29.99rem) {
-  .kids-hero { padding-block-start: 7.5rem; }
+  .kids-hero { padding-block-start: calc(var(--header-height) + 1.5rem); }
   .kids-hero h1 { font-size: clamp(2.25rem, 9vw, 3rem); }
   .kids-hero__description { font-size: 1rem; }
   .kids-hero__actions { flex-direction: column; }
@@ -136,3 +136,16 @@ body[data-page="kids"] { background: var(--background); }
 /* Page marker stays distinct from the moving section marker. */
 .kids-footer [aria-current="page"] { color: var(--gold-light); }
 .desktop-nav [data-current-page] { color: var(--green); box-shadow: inset 0 -2px 0 var(--gold); }
+.kids-hero__note { font-size: .93rem; margin-block-end: .5rem; }
+.kids-hero__copy .kids-section-nav { justify-content: start; gap: .35rem 1rem; margin-block: .8rem 0; }
+.kids-hero__copy .kids-section-nav a { padding: 0; background: none; border: 0; text-decoration: underline; text-underline-offset: .3em; }
+.kids-hero__copy .kids-section-nav a:hover { color: var(--gold-ink); }
+.kids-offer { border: 0; border-radius: .45rem; padding-block: .25rem; }
+.kids-lightbox__bar { flex-wrap: wrap; gap: .5rem; }
+.kids-lightbox__bar p { flex: 1 1 8rem; }
+.kids-roadmap span { color: var(--gold-ink); }
+@media (max-width: 41.99rem) {
+  .kids-hero__grid { gap: 2rem; }
+  .kids-hero__actions { margin-block: 1rem; gap: .65rem; }
+  .kids-code-mark { width: 3rem; height: 3rem; font-size: 1rem; inset-inline-end: -.4rem; }
+}

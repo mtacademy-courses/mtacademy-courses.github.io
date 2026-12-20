@@ -262,3 +262,77 @@ html[dir="rtl"] :is(.diploma-application-fields,.diploma-application-steps ol,.d
 .diploma-terms-list > .diploma-career-clause [data-career-outcomes-full] p { font-size: 1rem; line-height: 1.95; }
 .diploma-career-clause [data-config-text="careerOutcomesNotice.paragraphs.1"] { color: var(--green); font-weight: 750; }
 .diploma-career-clause [data-config-text="careerOutcomesNotice.paragraphs.5"] { padding-block-start: 1rem; border-block-start: 1px solid #c9a84c70; color: var(--green); font-weight: 700; }
+
+/* Keep high-intent jumps in view while reading the long program page. */
+html:has(.diploma-main) { scroll-padding-block-start: calc(var(--header-height) + var(--section-height, 4rem) + .75rem); }
+.diploma-main { padding-block-start: var(--header-height); }
+.diploma-section-nav {
+  position: sticky;
+  inset-block-start: var(--header-height);
+  z-index: 10;
+  background: var(--background);
+  padding-block: .45rem;
+  border-block-start: 0;
+  align-items: center;
+  gap: .25rem;
+}
+.diploma-section-nav a, .diploma-index summary {
+  padding: .55rem .75rem;
+  border-radius: var(--radius-sm);
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  min-height: 2.75rem;
+  font-size: .9rem;
+  font-weight: 700;
+  line-height: 1.5;
+  color: var(--green);
+}
+.diploma-index { margin-inline-start: auto; }
+.diploma-index summary { background: var(--green); color: white; display: flex; gap: .7rem; align-items: center; }
+.diploma-index summary::after { content: ""; width: .4rem; height: .4rem; transform: rotate(45deg); border: solid currentColor; border-width: 0 2px 2px 0; }
+.diploma-index[open] summary::after { transform: rotate(225deg); }
+.diploma-index summary::-webkit-details-marker { display: none; }
+.diploma-index > div {
+  position: absolute;
+  inset-inline-end: 0;
+  inset-block-start: 100%;
+  display: grid;
+  padding: .5rem;
+  background: var(--white);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-card);
+  border-radius: var(--radius-md);
+  width: min(100%, 22rem);
+  max-height: calc(100dvh - var(--header-height) - var(--section-height, 4rem) - 1rem);
+  overflow: auto;
+}
+.diploma-section-nav > a { text-decoration: underline; text-underline-offset: .28em; }
+.diploma-hero { padding-block: clamp(1.5rem, 3vw, 3rem) 0; }
+.diploma-hero h1 { font-size: clamp(2.05rem, 3.8vw, 3.6rem); margin-block: .5rem; letter-spacing: -.02em; }
+.diploma-hero__technologies { margin-block-start: .25rem; }
+.diploma-hero__summary, .diploma-announcement, .diploma-audience { margin-block: .5rem; }
+.diploma-audience { padding: 0; background: none; border: 0; font-size: 1rem; font-weight: 500; }
+.diploma-hero__visual { background: radial-gradient(ellipse at 50% 40%, #f8fcf7, #d5eadd); border-radius: var(--radius-lg); }
+.backend-box-stage img { height: auto; width: 100%; filter: drop-shadow(0 12px 9px #102f2726); }
+.diploma-hero__guide { grid-column: 1 / -1; border-block-start: 1px solid var(--border); padding-block-start: .5rem; }
+.diploma-hero__guide > p { max-width: var(--reading-width); }
+.diploma-faq-index { display: flex; flex-wrap: wrap; gap: .4rem 1rem; margin-block: 1rem 2rem; }
+.diploma-faq-index a { display: inline-flex; align-items: center; color: var(--green); font-weight: 700; font-size: .92rem; text-decoration: underline; text-underline-offset: .25em; min-height: 2.75rem; }
+.diploma-faq-index a:hover { color: var(--gold-ink); }
+.diploma-faq-group h3:target { border-color: var(--green); }
+.diploma-pricing { margin-block-start: 1.2rem; font-variant-numeric: tabular-nums; }
+.diploma-price-card { border-color: var(--border); box-shadow: var(--shadow-card); }
+.diploma-price-card__installments { margin-block-end: auto; padding-block-end: 1rem; }
+@media (max-width: 63.99rem) {
+  .diploma-hero__visual { max-width: 26rem; margin-inline: auto; }
+  .diploma-hero__copy { max-width: 38rem; }
+  .diploma-hero { justify-content: center; }
+}
+@media (max-width: 41.99rem) {
+  .diploma-section-nav { flex-wrap: nowrap; }
+  .diploma-section-nav a, .diploma-index summary { padding-inline: .45rem; font-size: .84rem; }
+  .diploma-hero__copy .diploma-actions { gap: .55rem; }
+  .diploma-hero__copy .button--secondary { border: 0; text-decoration: underline; text-underline-offset: .25em; background: transparent; }
+  .diploma-index summary { gap: .45rem; }
+}
